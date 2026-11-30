@@ -3,9 +3,9 @@ package net.kira.fantasymap.repository
 import net.kira.fantasymap.editors.Edit
 import net.kira.fantasymap.editors.writeEdit
 import net.kira.fantasymap.generation.GenerationStep
-import net.kira.fantasymap.generation.general.GenerationParams
 import net.kira.fantasymap.generation.general.ReliefPreset
 import net.kira.fantasymap.generation.general.generateMap
+import net.kira.fantasymap.model.GenerationParams
 import net.kira.fantasymap.model.mapgrid.CellIndex
 import net.kira.fantasymap.model.mapgrid.MapGrid
 import java.io.DataInputStream

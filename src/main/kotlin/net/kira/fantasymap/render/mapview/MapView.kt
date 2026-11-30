@@ -31,7 +31,7 @@ import net.kira.fantasymap.render.TileCache
 import net.kira.fantasymap.render.curveEdges
 import net.kira.fantasymap.render.mapBackgroundColor
 import net.kira.fantasymap.repository.LoadedMap
-import net.kira.fantasymap.util.AppSettings
+import net.kira.fantasymap.model.AppSettings
 import java.io.File
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -171,7 +171,10 @@ fun MapView(project: LoadedMap, appSettings: AppSettings, closeRequested: Boolea
             stats.drawNanos = System.nanoTime() - t0
         }
 
-        LayersPanel(state)
+        Column(Modifier.align(Alignment.TopStart)) {
+            LayersPanel(state)
+            InfoPanel(state)
+        }
 
         Column(
             Modifier.align(Alignment.TopEnd).padding(8.dp).widthIn(max = 560.dp),

@@ -1,6 +1,7 @@
 package net.kira.fantasymap.model.mapgrid
 
 import net.kira.fantasymap.model.Biomes
+import net.kira.fantasymap.model.society.Group
 import java.lang.Math.toRadians
 import kotlin.math.abs
 import kotlin.math.cos
@@ -33,6 +34,7 @@ class Cell(val id: Int) {
     var biome: Biomes? = null
     var depth: Int = 0
     var population: Int = 0
+    val groups = ArrayList<Group>()
 
     var isRemoved = false
 

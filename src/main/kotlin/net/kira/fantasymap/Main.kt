@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.kira.fantasymap.generation.general.DEFAULT_STEPS
-import net.kira.fantasymap.generation.general.GenerationParams
 import net.kira.fantasymap.generation.general.generateMap
 import net.kira.fantasymap.render.LoadingScreen
 import net.kira.fantasymap.render.MainScreen
@@ -16,11 +15,13 @@ import net.kira.fantasymap.render.chooseFile
 import net.kira.fantasymap.render.mapview.MapView
 import net.kira.fantasymap.repository.LoadedMap
 import net.kira.fantasymap.repository.loadMap
-import net.kira.fantasymap.util.AppSettings
-import net.kira.fantasymap.util.SettingsStore
-import net.kira.fantasymap.util.readAppSettings
-import net.kira.fantasymap.util.readGenerationParams
-import net.kira.fantasymap.util.writeTo
+import net.kira.fantasymap.model.AppSettings
+import net.kira.fantasymap.model.GenerationParams
+import net.kira.fantasymap.repository.NameBaseStore
+import net.kira.fantasymap.repository.SettingsStore
+import net.kira.fantasymap.repository.readAppSettings
+import net.kira.fantasymap.repository.readGenerationParams
+import net.kira.fantasymap.repository.writeTo
 import java.io.File
 import kotlin.random.Random
 
@@ -42,6 +43,7 @@ fun main() = application {
     val appSettings by remember {
         mutableStateOf(readAppSettings(SettingsStore.load(), AppSettings())) }
     val scope = rememberCoroutineScope()
+    NameBaseStore.loadAll()
 
     // Выполняет задачу в фоне и показывает, какой шаг идёт.
     fun run(task: ((String) -> Unit) -> LoadedMap) {

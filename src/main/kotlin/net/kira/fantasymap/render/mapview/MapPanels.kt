@@ -15,18 +15,25 @@ import androidx.compose.material.Button
 import androidx.compose.material.Slider
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import net.kira.fantasymap.editors.PendingEdit
 import net.kira.fantasymap.model.Biomes
 import net.kira.fantasymap.model.mapgrid.Cell
+import net.kira.fantasymap.model.mapgrid.MapGrid
 import net.kira.fantasymap.model.pointshape.Lake
 import net.kira.fantasymap.model.pointshape.River
+import net.kira.fantasymap.model.society.Group
 import net.kira.fantasymap.render.LAYERS
 import net.kira.fantasymap.render.biomesColor
+import net.kira.fantasymap.render.dominant
 import net.kira.fantasymap.render.errorTextBackground
 import net.kira.fantasymap.render.errorTextColor
+import net.kira.fantasymap.render.idColor
+import net.kira.fantasymap.render.mapview.groupHint
 import net.kira.fantasymap.render.standardTextBackground
 import net.kira.fantasymap.render.standardTextColor
 import kotlin.math.ln
@@ -70,9 +77,14 @@ fun LayersPanel(state: MapState) {
     }
 }
 
-// Текст подсказки по клетке. Порядок как в цвете клетки в renderTile. null: слоёв со значением нет.
-private fun contextHint(cell: Cell, layers: Set<LAYERS>): String? = when {
+private fun contextHint(cell: Cell, layers: Set<LAYERS>, grid: MapGrid): String? = when {
     LAYERS.POPULATION in layers -> "Население ${cell.population}"
+    cell.height > 0 && LAYERS.RACES in layers ->
+        groupHint(cell, grid.races.size, { it.raceId }) { grid.races[it].let { r -> "${r.outName} / ${r.inName}" } }
+    cell.height > 0 && LAYERS.CULTURES in layers ->
+        groupHint(cell, grid.cultures.size, { it.cultureId }) { grid.cultures[it].name }
+    cell.height > 0 && LAYERS.RELIGIONS in layers ->
+        groupHint(cell, grid.religions.size, { it.religionId }) { grid.religions[it].name }
     LAYERS.BIOMES in layers -> cell.biome?.name
     cell.height <= 0 -> "Высота ${cell.height}"
     LAYERS.MOISTURE in layers -> "Влажность %.2f".format(cell.moisture)
@@ -80,11 +92,16 @@ private fun contextHint(cell: Cell, layers: Set<LAYERS>): String? = when {
     else -> null
 }
 
+private fun groupHint(cell: Cell, count: Int, selector: (Group) -> Int, name: (Int) -> String): String? {
+    val top = dominant(cell, count, selector) ?: return "Никого"
+    return "${name(top.id)}, ${(top.share * 100).roundToInt()}%"
+}
+
 @Composable
 fun ContextHint(state: MapState) {
     if (LAYERS.CONTEXT_HINT !in state.layers) return
     val cell = state.hoverCell ?: return
-    val text = contextHint(cell, state.layers) ?: return
+    val text = contextHint(cell, state.layers, state.grid) ?: return
     val position = state.hoverPosition
     Box(Modifier.offset { IntOffset(position.x.roundToInt() + 16, position.y.roundToInt() + 16) }) {
         PanelText(text)
@@ -277,4 +294,47 @@ fun MenuPrompt(state: MapState) {
             }
         }
     )
+}
+
+@Composable
+fun InfoPanel(state: MapState) {
+    Column(Modifier.padding(8.dp)) {
+        Row {
+            for (field in GroupField.entries) {
+                Button(onClick = { state.toggleList(field) }) {
+                    Text((if (state.listKind == field) "✓ " else "") + field.title)
+                }
+                Spacer(Modifier.width(4.dp))
+            }
+        }
+        state.listKind?.let { EntityList(state, it) }
+        state.infoTarget?.let { CellGroups(state, it) }
+    }
+}
+
+@Composable
+private fun EntityList(state: MapState, field: GroupField) {
+    val rows = remember(field) { entityRows(state.grid, field) }
+    for (row in rows) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(12.dp).background(idColor(row.id)))
+            Spacer(Modifier.width(4.dp))
+            PanelText(row.text)
+        }
+    }
+}
+
+@Composable
+private fun CellGroups(state: MapState, cell: Cell) {
+    Spacer(Modifier.height(4.dp))
+    PanelText("Клетка №${cell.id}, население ${cell.population}")
+    Row {
+        for (field in GroupField.entries) {
+            Button(onClick = { state.toggleField(field) }) {
+                Text((if (field in state.infoFields) "✓ " else "") + field.title)
+            }
+            Spacer(Modifier.width(4.dp))
+        }
+    }
+    for (line in groupLines(state.grid, cell, state.infoFields)) PanelText(line)
 }

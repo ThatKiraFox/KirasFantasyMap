@@ -1,4 +1,4 @@
-package net.kira.fantasymap.model
+package net.kira.fantasymap.model.society
 
 enum class CityTag {
     CAPITAL,

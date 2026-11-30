@@ -1,4 +1,6 @@
-package net.kira.fantasymap.model
+package net.kira.fantasymap.model.society
+
+import net.kira.fantasymap.model.Biomes
 
 fun Biomes.arableFraction(): Float {
     return when (this) {

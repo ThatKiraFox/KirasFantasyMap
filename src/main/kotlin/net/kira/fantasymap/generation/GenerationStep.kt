@@ -3,7 +3,7 @@ package net.kira.fantasymap.generation
 import net.kira.fantasymap.generation.general.GenerationContext
 import net.kira.fantasymap.generation.general.assignHeights
 import net.kira.fantasymap.generation.general.assignLatitude
-import net.kira.fantasymap.generation.general.assignPopulation
+import net.kira.fantasymap.generation.society.assignPopulation
 import net.kira.fantasymap.generation.general.assignTemperature
 import net.kira.fantasymap.generation.general.assignZonalBiome
 import net.kira.fantasymap.generation.hydrology.assignLakes
@@ -12,6 +12,14 @@ import net.kira.fantasymap.generation.hydrology.assignRivers
 import net.kira.fantasymap.generation.hydrology.createLakes
 import net.kira.fantasymap.generation.hydrology.createRivers
 import net.kira.fantasymap.generation.hydrology.cutRivers
+import net.kira.fantasymap.generation.society.assignRacePotential
+import net.kira.fantasymap.generation.society.createCultures
+import net.kira.fantasymap.generation.society.createRaces
+import net.kira.fantasymap.generation.society.createReligions
+import net.kira.fantasymap.generation.society.expandCultures
+import net.kira.fantasymap.generation.society.expandReligions
+import net.kira.fantasymap.generation.society.findPopulationCores
+import net.kira.fantasymap.generation.society.placeCores
 import net.kira.fantasymap.render.curveEdges
 import kotlin.random.Random
 
@@ -28,7 +36,26 @@ enum class GenerationStep(val id: Int, val run: (GenerationContext) -> Unit) {
     CREATE_LAKES(9, { c -> createLakes(c.grid) }),
     CREATE_RIVERS(10, { c -> createRivers(c.grid, c.order, c.riverSteps, c.params.riverThreshold) }),
     BIOMES(11, { c -> assignZonalBiome(c.grid, c.params.riverThreshold) }),
-    POPULATION(12, {c -> assignPopulation(c.grid, c.params.maxHeight, c.params.riverThreshold, c.params.mercatorProjection) });
+    RACES(13, { c ->
+        c.races = createRaces(Random(c.params.seed + 5), c.nameBases)
+        c.grid.races = c.races
+        c.racePotential = assignRacePotential(c.grid, c.races)
+    }),
+    POPULATION_CORES(14, { c -> c.populationCores = findPopulationCores(c.grid, c.racePotential) }),
+    CULTURES_AND_RELIGIONS(15, { c ->
+        val random = Random(c.params.seed + 6)
+        c.cultures = createCultures(random, c.nameBases)
+        c.religions = createReligions(random, c.nameBases)
+        c.grid.cultures = c.cultures
+        c.grid.religions = c.religions
+        c.startingCores = placeCores(c.populationCores, c.cultures, c.religions, random)
+    }),
+    EXPANSION(16, { c ->
+        val cores = c.startingCores!!
+        c.culturePotential = expandCultures(c.grid, c.cultures, cores.cultures, c.params.riverThreshold)
+        c.religionPotential = expandReligions(c.grid, c.religions, cores.religions, c.params.riverThreshold)
+    }),
+    POPULATION(12, {c -> assignPopulation(c) });
 
     companion object {
         fun byId(id: Int): GenerationStep = entries
@@ -49,4 +76,8 @@ fun GenerationStep.loadingString() = when (this) {
     GenerationStep.CREATE_RIVERS -> "Текут также красиво, как слезы твоих бывших"
     GenerationStep.BIOMES -> "В следующий раз не давайте детям кисточки"
     GenerationStep.POPULATION -> "Закидываем ваших друзей в мир"
+    GenerationStep.RACES -> "Добавляем генные модификации в людей"
+    GenerationStep.POPULATION_CORES -> "Вычисляем где будет вечеринка"
+    GenerationStep.CULTURES_AND_RELIGIONS -> "Добавляем сомнительные традиции"
+    GenerationStep.EXPANSION -> "Проводим священные войны"
 }

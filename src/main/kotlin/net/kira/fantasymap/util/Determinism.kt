@@ -1,7 +1,7 @@
 package net.kira.fantasymap.util
 
-import net.kira.fantasymap.generation.general.GenerationParams
 import net.kira.fantasymap.generation.general.generateMap
+import net.kira.fantasymap.model.GenerationParams
 import net.kira.fantasymap.model.mapgrid.MapGrid
 import java.nio.ByteBuffer
 import java.util.zip.CRC32

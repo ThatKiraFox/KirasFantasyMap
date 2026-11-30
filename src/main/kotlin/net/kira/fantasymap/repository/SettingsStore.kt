@@ -1,9 +1,10 @@
-package net.kira.fantasymap.util
+package net.kira.fantasymap.repository
 
-import net.kira.fantasymap.generation.general.GenerationParams
 import net.kira.fantasymap.generation.general.ReliefPreset
+import net.kira.fantasymap.model.AppSettings
+import net.kira.fantasymap.model.GenerationParams
 import java.io.File
-import java.util.Properties
+import java.util.*
 
 object SettingsStore {
     private val file = File(System.getProperty("user.home"), ".fantasymap/settings.properties")
@@ -75,7 +76,8 @@ fun readGenerationParams(p: Properties, seed: Long, default: GenerationParams): 
         heightPower = f("heightPower", default.heightPower),
         curveIterations = i("curveIterations", default.curveIterations),
         curveDisplacement = f("curveDisplacement", default.curveDisplacement),
-        reliefPreset = ReliefPreset.entries.firstOrNull { it.name == p.getProperty("reliefPreset") } ?: default.reliefPreset
+        reliefPreset = ReliefPreset.entries.firstOrNull { it.name == p.getProperty("reliefPreset") }
+            ?: default.reliefPreset
     )
 }
 

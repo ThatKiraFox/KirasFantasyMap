@@ -1,6 +1,4 @@
-package net.kira.fantasymap.util
-
-import java.util.Properties
+package net.kira.fantasymap.model
 
 class AppSettings(
     val autosaveMinutes: Int = 5,

@@ -10,8 +10,8 @@ import androidx.compose.ui.unit.IntSize
 import net.kira.fantasymap.Camera
 import net.kira.fantasymap.editors.*
 import net.kira.fantasymap.generation.GenerationStep
-import net.kira.fantasymap.generation.general.GenerationParams
 import net.kira.fantasymap.model.Biomes
+import net.kira.fantasymap.model.GenerationParams
 import net.kira.fantasymap.model.mapgrid.Cell
 import net.kira.fantasymap.model.mapgrid.CellIndex
 import net.kira.fantasymap.model.mapgrid.MapGrid
@@ -23,7 +23,6 @@ import net.kira.fantasymap.render.TileCache
 import net.kira.fantasymap.render.chooseFile
 import net.kira.fantasymap.render.levelForScale
 import net.kira.fantasymap.repository.SaveFile
-import net.kira.fantasymap.util.AppSettings
 import java.io.File
 
 class MapState(val grid: MapGrid,
@@ -84,6 +83,22 @@ class MapState(val grid: MapGrid,
     var closePrompt by mutableStateOf(false)
     var menuPrompt by mutableStateOf(false)
 
+    var infoCell by mutableStateOf<Cell?>(null)                         // клетка, по которой кликнули вне режима редактирования
+    var infoFields by mutableStateOf(GroupField.entries.toSet())        // что показывать в группах
+    var listKind by mutableStateOf<GroupField?>(null)                   // какой список открыт
+    // В режиме редактирования показываем выбранную клетку, иначе ту, по которой кликнули.
+    val infoTarget: Cell? get() = if (editModeState) selectedCell else infoCell
+
+
+    fun toggleField(field: GroupField) {
+        infoFields = if (field in infoFields) infoFields - field else infoFields + field
+        requestFocus()
+    }
+
+    fun toggleList(field: GroupField) {
+        listKind = if (listKind == field) null else field
+        requestFocus()
+    }
     // ---- Слои ----
 
     fun toggleLayer(layer: LAYERS) {
@@ -421,7 +436,10 @@ class MapState(val grid: MapGrid,
     // ---- Клик ----
 
     fun onTap(tap: Offset) {
-        if (!editModeState) return
+        if (!editModeState) {
+            infoCell = cellIndex.findCell(picker.worldX(tap.x), picker.worldY(tap.y))
+            return
+        }
         if (riverPrompt != null) {
             message = "Сначала примените изменения реки или отмените их."
             return

@@ -26,8 +26,6 @@ import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.asSkiaBitmap
-import net.kira.fantasymap.generation.general.POPULATION_COUNT
-import net.kira.fantasymap.util.AppSettings
 import org.jetbrains.skia.Image as SkiaImage
 
 const val TILE_SIZE = 512
@@ -176,6 +174,9 @@ fun renderTile(grid: MapGrid, cellIndex: CellIndex, key: TileKey, worldWidth: Fl
             path.close()
             val color = when {
                 cell.height <= 0 && LAYERS.BIOMES !in layers -> waterColor(cell.height) // море всегда
+                LAYERS.RACES in layers -> groupColor(cell, grid.races.size) { it.raceId }
+                LAYERS.CULTURES in layers -> groupColor(cell, grid.cultures.size) { it.cultureId }
+                LAYERS.RELIGIONS in layers -> groupColor(cell, grid.religions.size) { it.religionId }
                 LAYERS.POPULATION in layers -> populationColor(cell, grid.maxPopulationDensity, grid.merkatorProjection)
                 LAYERS.BIOMES in layers -> biomesColor(cell.biome!!)                   // когда появятся биомы
                 LAYERS.MOISTURE in layers -> moistureColor(cell.moisture)

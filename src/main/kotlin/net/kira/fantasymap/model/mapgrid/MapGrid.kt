@@ -3,6 +3,9 @@ package net.kira.fantasymap.model.mapgrid
 import net.kira.fantasymap.model.pointshape.Lake
 import net.kira.fantasymap.model.pointshape.PointShape
 import net.kira.fantasymap.model.pointshape.River
+import net.kira.fantasymap.model.society.Culture
+import net.kira.fantasymap.model.society.Religion
+import net.kira.fantasymap.model.society.race.Race
 import java.util.concurrent.CopyOnWriteArrayList
 
 class MapGrid {
@@ -17,6 +20,9 @@ class MapGrid {
     private val allVertices = ArrayList<Vertex>()          // все когда-либо созданные вершины, индекс = id (удалённые остаются)
     private val shapes = HashMap<Int, PointShape>()        // все когда-либо добавленные озёра и реки, включая удалённые
     private var nextShapeId = 0
+    var races: List<Race> = emptyList()
+    var cultures: List<Culture> = emptyList()
+    var religions: List<Religion> = emptyList()
 
     fun addVertex(x: Float, y: Float): Vertex =
         Vertex(allVertices.size, x, y).also {

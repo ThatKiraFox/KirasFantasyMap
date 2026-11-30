@@ -5,11 +5,18 @@ import io.ygdrasil.delaunator.domain.Point
 import net.kira.fantasymap.generation.GenerationStep
 import net.kira.fantasymap.generation.hydrology.RiverStep
 import net.kira.fantasymap.generation.loadingString
+import net.kira.fantasymap.generation.society.StartingCores
+import net.kira.fantasymap.model.GenerationParams
+import net.kira.fantasymap.model.NameBase
 import net.kira.fantasymap.model.mapgrid.Cell
 import net.kira.fantasymap.model.mapgrid.MapGrid
 import net.kira.fantasymap.model.mapgrid.Vertex
+import net.kira.fantasymap.model.society.Culture
+import net.kira.fantasymap.model.society.Religion
+import net.kira.fantasymap.model.society.race.Race
 import net.kira.fantasymap.render.DEFAULT_DISPLACEMENT
 import net.kira.fantasymap.render.DEFAULT_ITERATIONS
+import net.kira.fantasymap.repository.NameBaseStore
 import net.kira.fantasymap.util.timed
 import kotlin.math.ceil
 import kotlin.math.sqrt
@@ -22,28 +29,18 @@ class Triangulation(val triangles: IntArray, val halfedges: IntArray)
 
 private const val JITTER = 0.8
 
-class GenerationParams(
-    val worldWidth: Float, val worldHeight: Float, val cellCount: Int,
-    val seed: Long, val maxHeight: Int, val fraction: Float,
-    val latitudeFrom: Float = -90f, val latitudeTo: Float = 90f,
-    val equatorTemperature: Float = 26.2f,
-    val northPoleTemperature: Float = -18.3f,
-    val southPoleTemperature: Float = -18.3f,
-    val lapseRate: Float = 6.5f,
-    val humidity: Float = 1f,
-    val lakeMinMoisture: Float = 0.2f,
-    val riverThreshold: Float = 50f,
-    val baseFrequency: Float = 2f,
-    val heightPower: Float = 3f,
-    val mercatorProjection: Boolean = true,
-    val curveIterations: Int = DEFAULT_ITERATIONS,
-    val curveDisplacement: Float = DEFAULT_DISPLACEMENT,
-    val reliefPreset: ReliefPreset = ReliefPreset.CONTINENT
-)
-
-class GenerationContext(val params: GenerationParams, val grid: MapGrid) {
+class GenerationContext(val params: GenerationParams, val grid: MapGrid, val nameBases: List<NameBase>) {
     var order: List<Cell> = emptyList()                       // из RIVERS
     var riverSteps: Map<Cell, RiverStep> = emptyMap()         // из CUT_RIVERS
+
+    var races: List<Race> = emptyList()                       // из RACES
+    var racePotential: Array<FloatArray> = emptyArray()       // из RACES
+    var populationCores: List<Cell> = emptyList()             // из POPULATION_CORES
+    var cultures: List<Culture> = emptyList()                 // из CULTURES_AND_RELIGIONS
+    var religions: List<Religion> = emptyList()
+    var startingCores: StartingCores? = null
+    var culturePotential: Array<FloatArray> = emptyArray()    // из EXPANSION
+    var religionPotential: Array<FloatArray> = emptyArray()
 }
 
 var coefficient = 1f
@@ -51,13 +48,13 @@ var coefficient = 1f
 
 val DEFAULT_STEPS: List<GenerationStep> = GenerationStep.entries.toList()
 
-fun generateMap(params: GenerationParams, steps: List<GenerationStep> = DEFAULT_STEPS, onStep: (String) -> Unit = {}): MapGrid {
+fun generateMap(params: GenerationParams, steps: List<GenerationStep> = DEFAULT_STEPS, onStep: (String) -> Unit = {}, nameBases: List<NameBase> = NameBaseStore.loadAll()): MapGrid {
     coefficient = params.worldWidth / 4000f
     onStep("Сетка")
     val random = Random(params.seed)
     val sites = generateSites(params.worldWidth, params.worldHeight, params.cellCount, random)
     val grid = buildGrid(sites, triangulate(sites), params.worldWidth, params.worldHeight)
-    val context = GenerationContext(params, grid)
+    val context = GenerationContext(params, grid, nameBases)
     for (step in steps) {
         onStep(step.loadingString())
         timed(step.name) { step.run(context) }
