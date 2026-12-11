@@ -9,10 +9,13 @@ import net.kira.fantasymap.editors.MergeCells
 import net.kira.fantasymap.editors.MoveCurvePoint
 import net.kira.fantasymap.editors.MoveShapePoint
 import net.kira.fantasymap.editors.MoveVertex
+import net.kira.fantasymap.editors.NoiseType
 import net.kira.fantasymap.editors.PaintBiomes
+import net.kira.fantasymap.editors.PaintGroups
 import net.kira.fantasymap.editors.RemoveShape
 import net.kira.fantasymap.editors.RiverPointChange
 import net.kira.fantasymap.editors.SetRiverWater
+import net.kira.fantasymap.editors.applyGroupEdit
 import net.kira.fantasymap.generation.hydrology.cutAlongRiver
 import net.kira.fantasymap.generation.hydrology.uncutRiver
 import net.kira.fantasymap.generation.hydrology.updateRiverProfiles
@@ -83,6 +86,10 @@ class EditApplier(private val grid: MapGrid, private val cellIndex: CellIndex, p
                     val cell = grid.cells[id]
                     if (!cell.isRemoved) cell.biome = biome
                 }
+            }
+            is PaintGroups -> {
+                val cells = edit.cellIds.map { grid.cells[it] }.filter { !it.isRemoved }
+                applyGroupEdit(cells, edit.shares, NoiseType.valueOf(edit.noise), edit.amplitude, edit.seed)
             }
             is ApplyRiver -> {
                 val river = grid.shapeById(edit.riverId) as River

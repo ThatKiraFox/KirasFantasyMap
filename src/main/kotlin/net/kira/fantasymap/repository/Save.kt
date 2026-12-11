@@ -50,6 +50,7 @@ class SaveFile(val params: GenerationParams, val steps: List<GenerationStep>, va
                 out.writeInt(params.curveIterations)
                 out.writeFloat(params.curveDisplacement)
                 out.writeUTF(params.reliefPreset.name)
+                out.writeBoolean(params.planet)
                 out.writeInt(steps.size)
                 for (step in steps) out.writeInt(step.id)
 
@@ -78,7 +79,7 @@ class SaveFile(val params: GenerationParams, val steps: List<GenerationStep>, va
                         input.readFloat(), input.readFloat(), input.readFloat(),
                         input.readFloat(), input.readFloat(), input.readFloat(), input.readFloat(),
                         input.readFloat(), input.readFloat(), input.readBoolean(),
-                        input.readInt(), input.readFloat(), ReliefPreset.valueOf(input.readUTF())
+                        input.readInt(), input.readFloat(), ReliefPreset.valueOf(input.readUTF()), input.readBoolean()
                     )
                     val steps = List(input.readInt()) { GenerationStep.byId(input.readInt()) }
                     val edits = List(input.readInt()) { Edit.read(input) }

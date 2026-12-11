@@ -5,6 +5,7 @@ import net.kira.fantasymap.model.mapgrid.Cell
 import net.kira.fantasymap.model.mapgrid.MapGrid
 import net.kira.fantasymap.model.society.Culture
 import net.kira.fantasymap.model.society.Religion
+import net.kira.fantasymap.util.wrapDelta
 import java.util.PriorityQueue
 import kotlin.math.hypot
 
@@ -39,16 +40,14 @@ private fun spread(grid: MapGrid, core: Cell, reachKm: Float, riverThreshold: Fl
         val (spent, cell) = queue.poll()
         if (spent > cost[cell.id]) continue
         val (cx, cy) = cell.getCenter()
-        for (edge in cell.edges) {
-            val other = edge.otherCell(cell) ?: continue
-            if (other.isRemoved) continue
+        for (other in grid.neighbors(cell)) {
             val (ox, oy) = other.getCenter()
             val factor = when {
                 other.height <= 0 || other.isLake -> WATER_COST
                 other.water >= riverThreshold -> RIVER_COST
                 else -> 1f
             }
-            val next = spent + hypot(ox - cx, oy - cy) * factor
+            val next = spent + hypot(wrapDelta(ox - cx, grid.wrapWidth), oy - cy) * factor
             if (next < cost[other.id] && next < reach) {
                 cost[other.id] = next
                 queue.add(next to other)

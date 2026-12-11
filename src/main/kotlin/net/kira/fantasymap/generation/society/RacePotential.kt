@@ -50,7 +50,7 @@ fun assignRacePotential(grid: MapGrid, races: List<Race>): Array<FloatArray> {
         }
         for (cell in grid.cells) {
             if (!isLand[cell.id]) continue
-            val neighbors = cell.edges.mapNotNull { it.otherCell(cell) }.filter { isLand[it.id] }
+            val neighbors = grid.neighbors(cell).filter { isLand[it.id] }
             if (neighbors.isEmpty()) continue
             for (r in races.indices) {
                 val mean = neighbors.sumOf { influence[r][it.id].toDouble() }.toFloat() / neighbors.size

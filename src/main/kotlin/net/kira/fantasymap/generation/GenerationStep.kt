@@ -26,10 +26,10 @@ import kotlin.random.Random
 enum class GenerationStep(val id: Int, val run: (GenerationContext) -> Unit) {
     CURVE_EDGES(1, { c -> curveEdges(c.grid, Random(c.params.seed + 1), c.params.curveIterations, c.params.curveDisplacement) }),
     HEIGHT(2, { c -> assignHeights(c.grid, c.params.worldWidth, c.params.worldHeight, c.params.seed + 2, c.params.maxHeight,
-        c.params.fraction, c.params.baseFrequency, c.params.heightPower, c.params.reliefPreset) }),
+        c.params.fraction, c.params.baseFrequency, c.params.heightPower, c.params.reliefPreset, c.params.planet) }),
     LATITUDE(3, { c -> assignLatitude(c.grid, c.params.worldHeight, c.params.latitudeFrom, c.params.latitudeTo) }),
     TEMPERATURE(4, { c -> assignTemperature(c.grid, c.params.equatorTemperature, c.params.northPoleTemperature, c.params.southPoleTemperature, c.params.lapseRate) }),
-    MOISTURE(5, { c -> assignMoisture(c.grid, c.params.worldWidth, c.params.worldHeight, c.params.seed + 3, c.params.humidity) }),
+    MOISTURE(5, { c -> assignMoisture(c.grid, c.params.worldWidth, c.params.worldHeight, c.params.seed + 3, c.params.humidity, c.params.planet) }),
     RIVERS(6, { c -> c.order = assignRivers(c.grid, c.params.maxHeight, c.params.riverThreshold) }),
     LAKES(7, { c -> assignLakes(c.grid, c.params.lakeMinMoisture) }),
     CUT_RIVERS(8, { c -> c.riverSteps = cutRivers(c.grid, c.order, c.params.worldWidth, c.params.worldHeight, Random(c.params.seed + 4), c.params.riverThreshold) }),

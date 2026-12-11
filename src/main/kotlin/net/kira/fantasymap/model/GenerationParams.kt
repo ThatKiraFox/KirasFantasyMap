@@ -20,5 +20,6 @@ class GenerationParams(
     val mercatorProjection: Boolean = true,
     val curveIterations: Int = DEFAULT_ITERATIONS,
     val curveDisplacement: Float = DEFAULT_DISPLACEMENT,
-    val reliefPreset: ReliefPreset = ReliefPreset.CONTINENT
+    val reliefPreset: ReliefPreset = ReliefPreset.CONTINENT,
+    val planet: Boolean = true
 )

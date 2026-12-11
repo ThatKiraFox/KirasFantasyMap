@@ -6,6 +6,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Button
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
@@ -20,6 +22,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import net.kira.fantasymap.Camera
@@ -176,8 +179,15 @@ fun MapView(project: LoadedMap, appSettings: AppSettings, closeRequested: Boolea
             InfoPanel(state)
         }
 
+        val density = LocalDensity.current
+        val maxPanelHeight = with(density) { state.canvasSize.height.toDp() }
+
         Column(
-            Modifier.align(Alignment.TopEnd).padding(8.dp).widthIn(max = 560.dp),
+            Modifier.align(Alignment.TopEnd)
+                .padding(8.dp)
+                .heightIn(max = (maxPanelHeight - 16.dp).coerceAtLeast(0.dp))
+                .verticalScroll(rememberScrollState())
+                .widthIn(max = 560.dp),
             horizontalAlignment = Alignment.End
         ) {
             PanelText("FPS: $fps   tiles: $shownTiles, waiting: $shownWaiting")

@@ -1,5 +1,6 @@
 package net.kira.fantasymap.editors
 
+import net.kira.fantasymap.model.society.GroupShare
 import java.io.DataInputStream
 import java.io.DataOutputStream
 
@@ -20,6 +21,7 @@ sealed class Edit {
             9 -> SetRiverWater(input.readInt(), input.readFloat(), input.readFloat())
             10 -> PaintBiomes(input.readUTF(), input.readInts())
             11 -> ApplyRiver(input.readInt())
+            12 -> PaintGroups(input.readInts(), input.readGroupShares(), input.readUTF(), input.readFloat(), input.readLong())
             else -> error("Unknown edit type $type")
         }
     }
@@ -100,6 +102,14 @@ class PaintBiomes(val biome: String, val cellIds: IntArray) : Edit() {
     override fun write(out: DataOutputStream) { out.writeUTF(biome); out.writeInts(cellIds) }
 }
 
+class PaintGroups(val cellIds: IntArray, val shares: List<GroupShare>, val noise: String, val amplitude: Float, val seed: Long) : Edit() {
+    override val type = 12
+    override fun write(out: DataOutputStream) {
+        out.writeInts(cellIds); out.writeGroupShares(shares)
+        out.writeUTF(noise); out.writeFloat(amplitude); out.writeLong(seed)
+    }
+}
+
 // «Применить» к реке: разрезы клеток по её текущей линии.
 class ApplyRiver(val riverId: Int) : Edit() {
     override val type = 11
@@ -114,3 +124,9 @@ private fun DataOutputStream.writeMerges(m: List<Pair<Int, Int>>) {
     writeInt(m.size); for ((a, b) in m) { writeInt(a); writeInt(b) }
 }
 private fun DataInputStream.readMerges() = List(readInt()) { Pair(readInt(), readInt()) }
+
+private fun DataOutputStream.writeGroupShares(list: List<GroupShare>) {
+    writeInt(list.size)
+    for (s in list) { writeInt(s.raceId); writeInt(s.cultureId); writeInt(s.religionId); writeFloat(s.share) }
+}
+private fun DataInputStream.readGroupShares() = List(readInt()) { GroupShare(readInt(), readInt(), readInt(), readFloat()) }

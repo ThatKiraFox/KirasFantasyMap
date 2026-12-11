@@ -88,6 +88,7 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings, onApply:
     var autosaveMinutes by remember { mutableStateOf(appSettings.autosaveMinutes) }
     var curvesMinLevel by remember { mutableStateOf(appSettings.curvesMinLevel) }
     var reliefPreset by remember { mutableStateOf(current.reliefPreset) }
+    var planet by remember { mutableStateOf(current.planet) }
 
     val params = run {
         val w = width.toFloatOrNull()
@@ -108,12 +109,14 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings, onApply:
         val ci = curveIterations
         val cd = curveDisplacement
         val rp = reliefPreset
+        val pla = planet
         if (w != null && h != null && m != null && lf != null && lt != null && s != null &&
             w > 0 && h > 0 && m > 0 && lf >= -90 && lt <= 90 && lf < lt && et != null && nt != null && st != null &&
             lr != null && hum != null && rt !=null)
             GenerationParams(w, h, cellCount, s, m, fraction,
                 lf, lt, et, nt, st, lr, hum,
-                lakeMinMoisture, rt, bf, hp, mp, ci, cd, rp)
+                lakeMinMoisture, rt, bf, hp, mp, ci, cd,
+                rp, pla)
         else null
     }
 
@@ -151,6 +154,8 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings, onApply:
                     }
                     PanelText("Учитывать искажение площади")
                     Switch(merkatorProjection, {merkatorProjection = it})
+                    PanelText("Планета (карта замкнута по горизонтали)")
+                    Switch(planet, { planet = it })
                     PanelText("Пресет рельефа")
                     for (row in ReliefPreset.entries.chunked(2)) {
                         Row {

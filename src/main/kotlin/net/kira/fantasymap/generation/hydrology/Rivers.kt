@@ -68,8 +68,7 @@ fun findOcean(grid: MapGrid): BooleanArray {
         var i = 0
         while (i < body.size) {
             val cell = body[i++]
-            for (edge in cell.edges) {
-                val other = edge.otherCell(cell) ?: continue
+            for (other in grid.neighbors(cell)) {
                 if (other.height > 0 || seen[other.id]) continue
                 seen[other.id] = true
                 body.add(other)

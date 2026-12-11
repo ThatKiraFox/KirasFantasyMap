@@ -52,7 +52,7 @@ class Percentiles(values: FloatArray) {
 fun assignZonalBiome(grid: MapGrid, riverThreshold: Float) {
     val isOcean = findOcean(grid)
     val land = grid.cells.filter { it.height > 0 && !it.isRemoved }
-    val slopes = land.map { slope(it) }.sorted()
+    val slopes = land.map { slope(grid, it) }.sorted()
     println("slope: p10 ${slopes[slopes.size / 10]}, p50 ${slopes[slopes.size / 2]}, p90 ${slopes[slopes.size * 9 / 10]}, max ${slopes.last()}")
 
     val moistures = Percentiles(FloatArray(land.size) { land[it].moisture })
@@ -120,13 +120,12 @@ fun assignAzonalBiomes(grid: MapGrid, riverThreshold: Float) {
 
     // S и S3 (среднее по клетке и её соседям по суше)
     val slopes = FloatArray(size)
-    for (cell in cells) slopes[cell.id] = slope(cell)
+    for (cell in cells) slopes[cell.id] = slope(grid, cell)
     val s3 = FloatArray(size)
     for (cell in cells) {
         var sum = slopes[cell.id]
         var n = 1
-        for (edge in cell.edges) {
-            val other = edge.otherCell(cell) ?: continue
+        for (other in grid.neighbors(cell)) {
             if (other.height <= 0) continue
             sum += slopes[other.id]
             n++
@@ -182,8 +181,7 @@ fun reach(grid: MapGrid, steps: Int, isSource: (Cell) -> Boolean): BooleanArray 
     repeat(steps) {
         val next = ArrayList<Cell>()
         for (cell in frontier) {
-            for (edge in cell.edges) {
-                val other = edge.otherCell(cell) ?: continue
+            for (other in grid.neighbors(cell)) {
                 if (reached[other.id]) continue
                 reached[other.id] = true
                 next.add(other)

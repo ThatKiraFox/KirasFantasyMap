@@ -2,15 +2,18 @@ package net.kira.fantasymap.generation.general
 
 import net.kira.fantasymap.imported.FastNoiseLite
 import net.kira.fantasymap.model.mapgrid.MapGrid
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sin
 
 private const val MIN_HEIGHT = -999
 
 fun assignHeights(grid: MapGrid, worldWidth: Float, worldHeight: Float, seed: Long, maxHeight: Int, fraction: Float,
-                  baseFrequency: Float, heightPower: Float, preset: ReliefPreset) {
+                  baseFrequency: Float, heightPower: Float, preset: ReliefPreset, planet: Boolean) {
     val noise = FastNoiseLite((seed + 1).toInt()).apply {
         SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2)
         SetFractalType(if (preset.ridged) FastNoiseLite.FractalType.Ridged else FastNoiseLite.FractalType.FBm)
@@ -30,12 +33,12 @@ fun assignHeights(grid: MapGrid, worldWidth: Float, worldHeight: Float, seed: Lo
     for (cell in grid.cells) {
         val centerX = (cell.minX + cell.maxX) / 2f
         val centerY = (cell.minY + cell.maxY) / 2f
-        var value = noise.GetNoise(centerX / worldSize * baseFrequency, centerY / worldSize * baseFrequency) * preset.noiseWeight
+        var value = sample(noise, centerX, centerY, worldWidth, worldSize, baseFrequency, planet) * preset.noiseWeight
         preset.mask?.let { value += it((centerX - worldWidth / 2f) / half, (centerY - worldHeight / 2f) / half) }
         cell.height = (value * maxHeight).toInt()
 
         if (preset.canyonDepth > 0f) {
-            val n = canyonNoise.GetNoise(centerX / worldSize * preset.canyonFrequency, centerY / worldSize * preset.canyonFrequency)
+            val n = sample(canyonNoise, centerX, centerY, worldWidth, worldSize, preset.canyonFrequency, planet)
             canyon[cell.id] = exp(-(n / preset.canyonWidth).pow(2))
         }
     }
@@ -65,4 +68,13 @@ fun assignHeights(grid: MapGrid, worldWidth: Float, worldHeight: Float, seed: Lo
 
     val h = grid.cells.filter { !it.isRemoved && it.height > 0 }.map { it.height }.sorted()
     println("land height: p10 ${h[h.size / 10]}, p50 ${h[h.size / 2]}, p90 ${h[h.size * 9 / 10]}")
+}
+
+// Шум в точке карты. Без planet: как раньше. С planet: точка на цилиндре, поэтому по X шум периодичен.
+private fun sample(noise: FastNoiseLite, x: Float, y: Float, worldWidth: Float, worldSize: Float,
+                   frequency: Float, planet: Boolean): Float {
+    if (!planet) return noise.GetNoise(x / worldSize * frequency, y / worldSize * frequency)
+    val angle = x / worldWidth * 2f * PI.toFloat()
+    val radius = worldWidth / worldSize * frequency / (2f * PI.toFloat())   // длина окружности = длина карты в координатах шума
+    return noise.GetNoise(cos(angle) * radius, sin(angle) * radius, y / worldSize * frequency)
 }

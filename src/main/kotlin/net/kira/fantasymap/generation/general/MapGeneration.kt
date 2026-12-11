@@ -54,6 +54,7 @@ fun generateMap(params: GenerationParams, steps: List<GenerationStep> = DEFAULT_
     val random = Random(params.seed)
     val sites = generateSites(params.worldWidth, params.worldHeight, params.cellCount, random)
     val grid = buildGrid(sites, triangulate(sites), params.worldWidth, params.worldHeight)
+    if (params.planet) grid.linkSeam(params.worldWidth, sqrt(params.worldWidth * params.worldHeight / params.cellCount))
     val context = GenerationContext(params, grid, nameBases)
     for (step in steps) {
         onStep(step.loadingString())

@@ -18,12 +18,15 @@ import net.kira.fantasymap.model.mapgrid.MapGrid
 import net.kira.fantasymap.model.pointshape.Lake
 import net.kira.fantasymap.model.pointshape.PointShape
 import net.kira.fantasymap.model.pointshape.River
+import net.kira.fantasymap.model.society.GroupShare
 import net.kira.fantasymap.render.LAYERS
 import net.kira.fantasymap.render.TileCache
 import net.kira.fantasymap.render.chooseFile
 import net.kira.fantasymap.render.levelForScale
 import net.kira.fantasymap.repository.SaveFile
 import java.io.File
+import kotlin.math.hypot
+import kotlin.random.Random
 
 class MapState(val grid: MapGrid,
                val camera: Camera,
@@ -71,6 +74,18 @@ class MapState(val grid: MapGrid,
     var brushBiome by mutableStateOf(Biomes.GRASSLAND)
     var brushRadius by mutableStateOf(30f)     // в единицах
 
+    var groupMode by mutableStateOf(false)
+    var regionCells by mutableStateOf<List<Cell>>(emptyList())              // выделенный регион
+    var regionRows by mutableStateOf<List<GroupShare>>(emptyList())         // группы региона с процентами (0..100)
+    var noiseType by mutableStateOf(NoiseType.NORMAL)
+    var noiseAmplitude by mutableStateOf(0.1f)                              // 0..1
+    var newRaceId by mutableStateOf(0)                                      // что добавляем в регион
+    var newCultureId by mutableStateOf(0)
+    var newReligionId by mutableStateOf(0)
+    private var regionStroke: LinkedHashSet<Cell>? = null                  // выделение, пока идёт мазок
+    val regionPreview: Collection<Cell> get() = regionStroke ?: regionCells
+
+
     private var stroke: HashMap<Cell, Biomes?>? = null         // мазок кисти, пока он идёт
     private var secondaryDown = false          // последнее нажатие было ПКМ: жест двигает карту
     private var ignoreDrag = false                  // после Esc игнорируем остаток жеста, пока не отпустят кнопку
@@ -78,7 +93,8 @@ class MapState(val grid: MapGrid,
     private var waterEdit: Pair<Float, Float>? = null    // вода реки до начала движения ползунка
 
     // Что-то уже идёт: перетаскивание, мазок, решение по маленькой клетке или вопрос по реке.
-    val busy: Boolean get() = drag != null || shapeDrag != null || pending != null || riverPrompt != null || stroke != null
+    val busy: Boolean get() = drag != null || shapeDrag != null || pending != null || riverPrompt != null ||
+            stroke != null || regionStroke != null
     var openPrompt by mutableStateOf(false)
     var closePrompt by mutableStateOf(false)
     var menuPrompt by mutableStateOf(false)
@@ -134,6 +150,7 @@ class MapState(val grid: MapGrid,
             addingLake = false
             addingRiver = false
             biomeMode = false
+            disableGroupMode()
         }
         message = null
     }
@@ -142,6 +159,7 @@ class MapState(val grid: MapGrid,
         addingLake = !addingLake
         addingRiver = false
         biomeMode = false
+        disableGroupMode()
         requestFocus()
     }
 
@@ -281,6 +299,10 @@ class MapState(val grid: MapGrid,
             }
         }
         askAboutRiver()
+        if (regionCells.isNotEmpty()) {
+            regionCells = regionCells.filter { !it.isRemoved }
+            regionRows = regionShares(regionCells)
+        }
     }
 
     // ---- Клавиши ----
@@ -330,6 +352,7 @@ class MapState(val grid: MapGrid,
                 addingRiver = false
                 message = null
             }
+            groupMode -> if (regionCells.isNotEmpty()) clearRegion() else groupMode = false
             biomeMode -> biomeMode = false
             selectedShape != null -> if (!blockedByDirtyRiver(null)) selectedShape = null
             selectedCell != null -> selectedCell = null
@@ -371,6 +394,12 @@ class MapState(val grid: MapGrid,
             paintAt(start)
             return
         }
+        if (editModeState && groupMode && riverPrompt == null) {
+            if (secondaryDown) return
+            regionStroke = LinkedHashSet(regionCells)
+            selectAt(start)
+            return
+        }
         if (!editModeState || pending != null || riverPrompt != null) return
         val shape = selectedShape
         val cell = selectedCell
@@ -391,6 +420,7 @@ class MapState(val grid: MapGrid,
         when {
             ignoreDrag -> Unit
             stroke != null -> paintAt(position)
+            regionStroke != null -> selectAt(position)
             current != null -> editor.move(current, picker.worldX(position.x), picker.worldY(position.y))
             currentShape != null -> shapeEditor.move(currentShape, picker.worldX(position.x), picker.worldY(position.y))
             else -> {
@@ -404,6 +434,7 @@ class MapState(val grid: MapGrid,
     fun onDragEnd() {
         ignoreDrag = false
         finishStroke()
+        finishRegion()
         val current = drag
         if (current != null) {
             drag = null
@@ -427,6 +458,7 @@ class MapState(val grid: MapGrid,
     fun onDragCancel() {
         ignoreDrag = false
         finishStroke()
+        finishRegion()
         drag?.let { editor.cancel(it) }
         drag = null
         shapeDrag?.let { shapeEditor.cancel(it) }
@@ -449,6 +481,13 @@ class MapState(val grid: MapGrid,
             stroke = HashMap()
             paintAt(tap)
             finishStroke()
+            return
+        }
+        if (groupMode) {
+            if (secondaryDown) return
+            regionStroke = LinkedHashSet(regionCells)
+            selectAt(tap)
+            finishRegion()
             return
         }
         val x = picker.worldX(tap.x)
@@ -557,7 +596,7 @@ class MapState(val grid: MapGrid,
     }
 
     fun onSecondaryDrag(delta: Offset) {
-        if (!editModeState || !biomeMode) return
+        if (!editModeState || !(biomeMode || groupMode)) return
         camera.centerX -= delta.x / camera.scale
         camera.centerY += delta.y / camera.scale
     }
@@ -647,6 +686,82 @@ class MapState(val grid: MapGrid,
 
     fun cancelMenu() {
         menuPrompt = false
+        requestFocus()
+    }
+
+    fun toggleGroupMode() {
+        if (busy || blockedByDirtyRiver(null)) return
+        groupMode = !groupMode
+        if (groupMode) {
+            selectedCell = null
+            selectedShape = null
+            addingLake = false
+            addingRiver = false
+            biomeMode = false
+        } else clearRegion()
+        message = null
+        requestFocus()
+    }
+
+    private fun disableGroupMode() {
+        groupMode = false
+        clearRegion()
+    }
+
+    private fun clearRegion() {
+        regionStroke = null
+        regionCells = emptyList()
+        regionRows = emptyList()
+    }
+
+    // ---- выделение региона кистью ----
+    private fun selectAt(position: Offset) {
+        val selection = regionStroke ?: return
+        val x = picker.worldX(position.x)
+        val y = picker.worldY(position.y)
+        for (cell in cellIndex.cellsIn(x - brushRadius, y - brushRadius, x + brushRadius, y + brushRadius)) {
+            if (cell.isRemoved || cell.height <= 0) continue
+            val (cx, cy) = cell.getCenter()
+            if (hypot(cx - x, cy - y) <= brushRadius) selection.add(cell)
+        }
+    }
+
+    private fun finishRegion() {
+        val selection = regionStroke ?: return
+        regionStroke = null
+        if (selection.size == regionCells.size && regionRows.isNotEmpty()) return   // ничего не добавилось: правки в списке сохраняем
+        regionCells = selection.sortedBy { it.id }
+        regionRows = regionShares(regionCells)
+    }
+
+    // ---- правка групп ----
+    fun setRowPercent(index: Int, percent: Float) {
+        regionRows = regionRows.mapIndexed { i, r -> if (i == index) GroupShare(r.raceId, r.cultureId, r.religionId, percent) else r }
+    }
+
+    fun removeRow(index: Int) {
+        regionRows = regionRows.filterIndexed { i, _ -> i != index }
+    }
+
+    fun addRow() {
+        if (regionRows.any { it.raceId == newRaceId && it.cultureId == newCultureId && it.religionId == newReligionId }) {
+            message = "Такая группа уже есть"
+            return
+        }
+        regionRows = regionRows + GroupShare(newRaceId, newCultureId, newReligionId, 10f)
+        message = null
+    }
+
+    fun applyGroups() {
+        if (busy || regionCells.isEmpty() || regionRows.isEmpty()) return
+        editor.applyGroups(regionCells, regionRows, noiseType, noiseAmplitude, Random.nextLong())
+        regionRows = regionShares(regionCells)          // показываем, что получилось на самом деле
+        message = null
+        requestFocus()
+    }
+
+    fun resetRegion() {
+        clearRegion()
         requestFocus()
     }
 }

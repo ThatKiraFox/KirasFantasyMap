@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import net.kira.fantasymap.editors.NoiseType
 import net.kira.fantasymap.editors.PendingEdit
 import net.kira.fantasymap.model.Biomes
 import net.kira.fantasymap.model.mapgrid.Cell
@@ -171,9 +172,15 @@ fun EditPanel(state: MapState) {
                 Spacer(Modifier.width(8.dp))
                 Button(enabled = state.selectedShape != null, onClick = { state.deleteSelectedShape() }) { Text("Удалить (Delete)") }
                 Spacer(Modifier.width(8.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+            Row {
                 Button(onClick = { state.toggleBiomeMode() }) { Text(if (state.biomeMode) "Биомы: ВКЛ" else "Биомы") }
+                Spacer(Modifier.width(8.dp))
+                Button(onClick = { state.toggleGroupMode() }) { Text(if (state.groupMode) "Группы: ВКЛ" else "Группы") }
             }
             if (state.biomeMode) BiomePanel(state)
+            if (state.groupMode) GroupPanel(state)
         }
     }
 }
@@ -221,6 +228,7 @@ private fun hintText(state: MapState): String {
     return when {
         state.riverPrompt != null -> "Примените изменения реки к клеткам или отмените их."
         state.biomeMode -> "Выберите биом и красьте клетки. Esc — выйти."
+        state.groupMode -> "Выделите регион кистью, затем правьте группы. Esc — сбросить регион или выйти."
         currentPending != null -> pendingHint(currentPending, state.averageCellArea)
         state.addingLake -> "Кликните по карте, где поставить озеро. Esc — отмена."
         state.addingRiver -> "Кликните по карте, где поставить реку. Esc — отмена."
@@ -337,4 +345,84 @@ private fun CellGroups(state: MapState, cell: Cell) {
         }
     }
     for (line in groupLines(state.grid, cell, state.infoFields)) PanelText(line)
+}
+
+@Composable
+fun GroupPanel(state: MapState) {
+    val grid = state.grid
+    Spacer(Modifier.height(4.dp))
+    PanelText("Кисть: радиус ${state.brushRadius.roundToInt()}. Регион: ${state.regionCells.size} клеток, " +
+            "население ${state.regionCells.sumOf { it.population.toLong() }}")
+    Slider(
+        value = state.brushRadius,
+        valueRange = 3f..200f,
+        onValueChange = { state.brushRadius = it },
+        modifier = Modifier.width(220.dp)
+    )
+
+    state.regionRows.forEachIndexed { index, row ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PanelText(
+                "${nameOf(grid, GroupField.RACE, row.raceId)} / ${nameOf(grid, GroupField.CULTURE, row.cultureId)} / " +
+                        "${nameOf(grid, GroupField.RELIGION, row.religionId)} — ${row.share.roundToInt()}%"
+            )
+            Spacer(Modifier.width(4.dp))
+            Button(onClick = { state.removeRow(index) }) { Text("✕") }
+        }
+        Slider(
+            value = row.share.coerceIn(0f, 100f),
+            valueRange = 0f..100f,
+            onValueChange = { state.setRowPercent(index, it) },
+            modifier = Modifier.width(260.dp)
+        )
+    }
+    if (state.regionCells.isNotEmpty()) {
+        if (state.regionRows.isNotEmpty()) {
+            PanelText("Сумма: ${state.regionRows.sumOf { it.share.toDouble() }.roundToInt()}% (при применении приводится к 100%)")
+        } else {
+            PanelText("Групп нет. Добавьте новую.")
+        }
+
+        PanelText("Новая группа:")
+        IdChoice("Раса", grid.races.map { it.outName }, state.newRaceId) { state.newRaceId = it }
+        IdChoice("Культура", grid.cultures.map { it.name }, state.newCultureId) { state.newCultureId = it }
+        IdChoice("Религия", grid.religions.map { it.name }, state.newReligionId) { state.newReligionId = it }
+        Button(onClick = { state.addRow() }) { Text("Добавить группу") }
+
+        Spacer(Modifier.height(4.dp))
+        PanelText("Шум:")
+        Row {
+            for (type in NoiseType.entries) {
+                Button(onClick = { state.noiseType = type }) {
+                    Text((if (type == state.noiseType) "✓ " else "") + type.title)
+                }
+                Spacer(Modifier.width(4.dp))
+            }
+        }
+        PanelText("Сила шума: ${(state.noiseAmplitude * 100).roundToInt()}%")
+        Slider(
+            value = state.noiseAmplitude,
+            onValueChange = { state.noiseAmplitude = it },
+            modifier = Modifier.width(220.dp)
+        )
+        Row {
+            Button(enabled = state.regionRows.isNotEmpty(), onClick = { state.applyGroups() }) { Text("Применить") }
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = { state.resetRegion() }) { Text("Сбросить регион") }
+        }
+    }
+}
+
+// Выбор одного id из списка: ряды кнопок по 5.
+@Composable
+private fun IdChoice(title: String, names: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    PanelText(title)
+    for (row in names.withIndex().toList().chunked(5)) {
+        Row {
+            for ((id, name) in row) {
+                Button(onClick = { onSelect(id) }) { Text((if (id == selected) "✓ " else "") + name) }
+                Spacer(Modifier.width(4.dp))
+            }
+        }
+    }
 }

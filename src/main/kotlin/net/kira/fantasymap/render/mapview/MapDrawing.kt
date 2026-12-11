@@ -30,6 +30,8 @@ import net.kira.fantasymap.render.levelForScale
 import net.kira.fantasymap.render.neighborCellColor
 import net.kira.fantasymap.render.neighborCellOutline
 import net.kira.fantasymap.render.pixelsPerUnit
+import net.kira.fantasymap.render.regionFillColor
+import net.kira.fantasymap.render.regionOutlineColor
 import net.kira.fantasymap.render.smallCellColor
 import net.kira.fantasymap.render.smallCellOutline
 import net.kira.fantasymap.render.standardCellColor
@@ -159,9 +161,13 @@ fun DrawScope.drawEditOverlay(state: MapState) {
         drawHandles(selected, camera, currentDrag, showCurvePoints = camera.scale >= (CURVE_HANDLES_MIN_SCALE))
     }
     state.selectedShape?.let { drawShape(it, camera, path, state.shapeDrag) }
-    if (state.biomeMode) {
+    if (state.groupMode) {
+        for (cell in state.regionPreview) drawOutline(cell, camera, path, regionOutlineColor, regionFillColor)
+    }
+    if (state.biomeMode || state.groupMode) {
         drawCircle(standardCellColor, radius = state.brushRadius * camera.scale, center = state.hoverPosition, style = Stroke(width = 2f))
     }
+
 }
 
 // Контур клетки с полупрозрачной заливкой.

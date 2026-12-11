@@ -37,6 +37,31 @@ class MapGrid {
         val a = vertexById(startId)
         return a.edges.firstOrNull { it.otherVertex(a).id == endId }
     }
+    private val seam = HashMap<Cell, ArrayList<Cell>>()      // клетка у края -> клетки у противоположного края
+
+    // Клетки у правого и левого края, чьи диапазоны по Y пересекаются, считаем соседями.
+    var wrapWidth = 0f      // 0: карта не замкнута
+
+    fun linkSeam(width: Float, band: Float) {
+        wrapWidth = width
+        seam.clear()
+        val left = cells.filter { it.getCenter().first < band }
+        val right = cells.filter { it.getCenter().first > width - band }
+        for (a in right) for (b in left) {
+            if (a.minY < b.maxY && b.minY < a.maxY) {
+                seam.getOrPut(a) { ArrayList() }.add(b)
+                seam.getOrPut(b) { ArrayList() }.add(a)
+            }
+        }
+    }
+
+    // Соседи по рёбрам плюс соседи через шов.
+    fun neighbors(cell: Cell): List<Cell> {
+        val result = ArrayList<Cell>(cell.edges.size + 2)
+        for (edge in cell.edges) edge.otherCell(cell)?.let { if (!it.isRemoved) result.add(it) }
+        seam[cell]?.let { list -> for (other in list) if (!other.isRemoved) result.add(other) }
+        return result
+    }
 
     fun addLake(lake: Lake) {
         register(lake)

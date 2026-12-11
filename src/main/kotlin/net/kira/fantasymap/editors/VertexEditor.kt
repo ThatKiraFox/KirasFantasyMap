@@ -14,6 +14,8 @@ import net.kira.fantasymap.model.mapgrid.Vertex
 import net.kira.fantasymap.model.pointshape.Lake
 import net.kira.fantasymap.model.pointshape.PointShape
 import net.kira.fantasymap.model.pointshape.River
+import net.kira.fantasymap.model.society.Group
+import net.kira.fantasymap.model.society.GroupShare
 import net.kira.fantasymap.render.TileCache
 import kotlin.collections.iterator
 import kotlin.math.sqrt
@@ -153,6 +155,10 @@ private class RiverListEdit(val river: River, val position: Int, val added: Bool
 private class RiverPointEdit(val river: River, val index: Int, val x: Float, val y: Float, val added: Boolean, val generation: Int) : HistoryItem()
 private class RiverWaterEdit(val river: River, val startBefore: Float, val endBefore: Float, val startAfter: Float, val endAfter: Float) : HistoryItem()
 private class BiomeStrokeEdit(val before: Map<Cell, Biomes?>, val biome: Biomes) : HistoryItem()
+private class GroupEditRecord(
+    val cells: List<Cell>, val before: Map<Cell, List<Group>>,
+    val shares: List<GroupShare>, val noise: NoiseType, val amplitude: Float, val seed: Long
+) : HistoryItem()
 
 class VertexEditor(
     private val grid: MapGrid,
@@ -420,6 +426,13 @@ class VertexEditor(
                 item.river.endWater = item.endBefore
             }
             is BiomeStrokeEdit -> setBiomes(item, undo = true)
+            is GroupEditRecord -> {
+                for ((cell, groups) in item.before) {
+                    cell.groups.clear()
+                    cell.groups.addAll(groups.map { Group(it.raceId, it.cultureId, it.religionId, it.population) })
+                }
+                invalidateCells(item.cells)
+            }
         }
         touchedRiver = riverOf(item)
         redoStack.add(item)
@@ -450,6 +463,10 @@ class VertexEditor(
                 item.river.endWater = item.endAfter
             }
             is BiomeStrokeEdit -> setBiomes(item, undo = false)
+            is GroupEditRecord -> {
+                applyGroupEdit(item.cells, item.shares, item.noise, item.amplitude, item.seed)
+                invalidateCells(item.cells)
+            }
         }
         touchedRiver = riverOf(item)
         undoStack.add(item)
@@ -502,6 +519,7 @@ class VertexEditor(
         is RiverPointEdit -> RiverPointChange(item.river.id, item.index, item.x, item.y, item.added)
         is RiverWaterEdit -> SetRiverWater(item.river.id, item.startAfter, item.endAfter)
         is BiomeStrokeEdit -> PaintBiomes(item.biome.name, item.before.keys.map { it.id }.toIntArray())
+        is GroupEditRecord -> PaintGroups(item.cells.map { it.id }.toIntArray(), item.shares, item.noise.name, item.amplitude, item.seed)
     }
 
     // ---- Биомы ----
@@ -670,5 +688,21 @@ class VertexEditor(
             }
         }
         return crossed
+    }
+
+    fun applyGroups(cells: List<Cell>, shares: List<GroupShare>, noise: NoiseType, amplitude: Float, seed: Long) {
+        val live = cells.filter { !it.isRemoved }
+        val before = live.associateWith { cell -> cell.groups.map { Group(it.raceId, it.cultureId, it.religionId, it.population) } }
+        applyGroupEdit(live, shares, noise, amplitude, seed)
+        invalidateCells(live)
+        record(GroupEditRecord(live, before, shares, noise, amplitude, seed))
+    }
+
+    private fun invalidateCells(cells: List<Cell>) {
+        if (cells.isEmpty()) return
+        tileCache.invalidate(
+            cells.minOf { it.minX }, cells.minOf { it.minY }, cells.maxOf { it.maxX }, cells.maxOf { it.maxY },
+            curvesMinLevel = curvesMinLevel
+        )
     }
 }

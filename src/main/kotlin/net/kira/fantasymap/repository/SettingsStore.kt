@@ -45,6 +45,8 @@ fun GenerationParams.writeTo(p: Properties) {
     p["curveIterations"] = curveIterations.toString()
     p["curveDisplacement"] = curveDisplacement.toString()
     p["reliefPreset"] = reliefPreset.name
+    p["planet"] = planet.toString()
+    p["merkatorProjection"] = mercatorProjection.toString()
 }
 
 fun AppSettings.writeTo(p: Properties) {
@@ -56,6 +58,7 @@ fun AppSettings.writeTo(p: Properties) {
 fun readGenerationParams(p: Properties, seed: Long, default: GenerationParams): GenerationParams {
     fun f(key: String, d: Float) = p.getProperty(key)?.toFloatOrNull() ?: d
     fun i(key: String, d: Int) = p.getProperty(key)?.toIntOrNull() ?: d
+    fun b(key: String, d: Boolean) = p.getProperty(key)?.toBoolean() ?: d
     return GenerationParams(
         worldWidth = f("worldWidth", default.worldWidth),
         worldHeight = f("worldHeight", default.worldHeight),
@@ -77,7 +80,9 @@ fun readGenerationParams(p: Properties, seed: Long, default: GenerationParams): 
         curveIterations = i("curveIterations", default.curveIterations),
         curveDisplacement = f("curveDisplacement", default.curveDisplacement),
         reliefPreset = ReliefPreset.entries.firstOrNull { it.name == p.getProperty("reliefPreset") }
-            ?: default.reliefPreset
+            ?: default.reliefPreset,
+        planet = b("planet", default.planet),
+        mercatorProjection = b("merkatorProjection", default.mercatorProjection),
     )
 }
 
