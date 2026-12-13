@@ -61,10 +61,11 @@ fun DrawScope.drawTiles(camera: Camera, tileCache: TileCache, worldWidth: Float,
     val minY = camera.centerY - halfHeightWorld
     val maxY = camera.centerY + halfHeightWorld
 
-    val firstColumn = floor(minX / tileWorldSize).toInt().coerceAtLeast(0)
-    val lastColumn = floor(maxX / tileWorldSize).toInt().coerceAtMost(floor(worldWidth / tileWorldSize).toInt())
-    val firstRow = floor(minY / tileWorldSize).toInt().coerceAtLeast(0)
-    val lastRow = floor(maxY / tileWorldSize).toInt().coerceAtMost(floor(worldHeight / tileWorldSize).toInt())
+    val bleed = tileCache.bleed
+    val firstColumn = floor(minX / tileWorldSize).toInt().coerceAtLeast(floor(-bleed / tileWorldSize).toInt())
+    val lastColumn = floor(maxX / tileWorldSize).toInt().coerceAtMost(floor((worldWidth + bleed) / tileWorldSize).toInt())
+    val firstRow = floor(minY / tileWorldSize).toInt().coerceAtLeast(floor(-bleed / tileWorldSize).toInt())
+    val lastRow = floor(maxY / tileWorldSize).toInt().coerceAtMost(floor((worldHeight + bleed) / tileWorldSize).toInt())
 
     var drawn = 0
     var waiting = 0

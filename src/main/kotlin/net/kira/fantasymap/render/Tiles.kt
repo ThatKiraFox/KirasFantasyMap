@@ -52,7 +52,8 @@ class TileCache(
     private val worldWidth: Float,
     private val worldHeight: Float,
     private val maxHeight: Int,
-    private val riverThreshold: Float
+    private val riverThreshold: Float,
+    val bleed: Float        // на сколько плитки выходят за край мира
 ) {
     private val tiles = object : LinkedHashMap<TileKey, SkiaImage>(128, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TileKey, SkiaImage>?): Boolean =
@@ -81,8 +82,8 @@ class TileCache(
     fun prerenderLowLevels(curvesMinLevel: Int) {
         for (level in 0..PINNED_LEVELS) {
             val tileWorldSize = TILE_SIZE / pixelsPerUnit(level)
-            for (column in 0..floor(worldWidth / tileWorldSize).toInt()) {
-                for (row in 0..floor(worldHeight / tileWorldSize).toInt()) {
+            for (column in floor(-bleed / tileWorldSize).toInt()..floor((worldWidth + bleed) / tileWorldSize).toInt()) {
+                for (row in floor(-bleed / tileWorldSize).toInt()..floor((worldHeight + bleed) / tileWorldSize).toInt()) {
                     request(TileKey(level, column, row), force = false, curvesMinLevel)
                 }
             }
@@ -158,7 +159,6 @@ fun renderTile(grid: MapGrid, cellIndex: CellIndex, key: TileKey, worldWidth: Fl
     val canvas = Canvas(bitmap)
 
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(TILE_SIZE.toFloat(), TILE_SIZE.toFloat())) {
-        drawRect(backgroundColor)
         val path = Path()
         val seamStroke = Stroke(width = 1f)
         for (cell in candidates) {

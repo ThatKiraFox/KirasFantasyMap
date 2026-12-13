@@ -1,14 +1,12 @@
 package net.kira.fantasymap.render.mapview
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Button
 import androidx.compose.material.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,12 +27,13 @@ import net.kira.fantasymap.Camera
 import net.kira.fantasymap.editors.BiomeEditor
 import net.kira.fantasymap.editors.ShapeEditor
 import net.kira.fantasymap.editors.VertexEditor
-import net.kira.fantasymap.model.mapgrid.CellIndex
-import net.kira.fantasymap.render.TileCache
-import net.kira.fantasymap.render.curveEdges
-import net.kira.fantasymap.render.mapBackgroundColor
-import net.kira.fantasymap.repository.LoadedMap
 import net.kira.fantasymap.model.AppSettings
+import net.kira.fantasymap.model.mapgrid.CellIndex
+import net.kira.fantasymap.render.ParchmentButton
+import net.kira.fantasymap.render.TileCache
+import net.kira.fantasymap.render.standardTextColor
+import net.kira.fantasymap.render.table
+import net.kira.fantasymap.repository.LoadedMap
 import java.io.File
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -56,7 +55,7 @@ fun MapView(project: LoadedMap, appSettings: AppSettings, closeRequested: Boolea
     val focusRequester = remember { FocusRequester() }
     val averageCellArea = remember { worldWidth * worldHeight / grid.cells.size }
     val cellIndex = remember { CellIndex(grid.cells.filter { !it.isRemoved }, worldWidth, worldHeight, bucketSize = sqrt(averageCellArea) * 2f) }
-    val tileCache = remember { TileCache(grid, cellIndex, scope, worldWidth, worldHeight, maxHeight, project.params.riverThreshold) }
+    val tileCache = remember { TileCache(grid, cellIndex, scope, worldWidth, worldHeight, maxHeight, project.params.riverThreshold, bleed = sqrt(averageCellArea) * 2f) }
     val editor = remember { VertexEditor(grid, cellIndex, tileCache, averageCellArea, project.params.riverThreshold, appSettings.curvesMinLevel).also { it.restoreJournal(project.edits) } }
     val shapeEditor = remember { ShapeEditor(grid, tileCache, editor, appSettings.curvesMinLevel) }
     val biomeEditor = remember { BiomeEditor(cellIndex, tileCache, editor, sqrt(averageCellArea), appSettings.curvesMinLevel) }
@@ -132,7 +131,7 @@ fun MapView(project: LoadedMap, appSettings: AppSettings, closeRequested: Boolea
     Box(
         Modifier
             .fillMaxSize()
-            .background(mapBackgroundColor)
+            .table()
             .focusRequester(focusRequester)
             .focusable()
             .onPreviewKeyEvent { state.onKey(it) }
@@ -192,17 +191,17 @@ fun MapView(project: LoadedMap, appSettings: AppSettings, closeRequested: Boolea
         ) {
             PanelText("FPS: $fps   tiles: $shownTiles, waiting: $shownWaiting")
             Spacer(Modifier.height(4.dp))
-            Button(onClick = { state.toggleEditMode() }) {
-                Text(if (state.editModeState) "Редактирование: ВКЛ (E / Esc)" else "Редактирование: ВЫКЛ (E)")
+            ParchmentButton(onClick = { state.toggleEditMode() }) {
+                Text(if (state.editModeState) "Редактирование: ВКЛ (E / Esc)" else "Редактирование: ВЫКЛ (E)", color = standardTextColor)
             }
             Row {
-                Button(onClick = { state.save() }) { Text("Сохранить (Ctrl+S)") }
+                ParchmentButton(onClick = { state.save() }) { Text("Сохранить (Ctrl+S)", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.save(askName = true) }) { Text("Сохранить как") }
+                ParchmentButton(onClick = { state.save(askName = true) }) { Text("Сохранить как", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.open() }) { Text("Открыть") }
+                ParchmentButton(onClick = { state.open() }) { Text("Открыть", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.toMenu() }) { Text("Меню") }
+                ParchmentButton(onClick = { state.toMenu() }) { Text("Меню", color = standardTextColor) }
             }
             Spacer(Modifier.height(4.dp))
             if (state.editModeState) EditPanel(state)

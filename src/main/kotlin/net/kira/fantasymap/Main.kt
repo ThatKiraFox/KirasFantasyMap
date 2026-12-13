@@ -40,8 +40,7 @@ fun main() = application {
         val default = GenerationParams(40000f, 20000f, 300_000, seed = 0, maxHeight = 8500, fraction = 0.5f)
         mutableStateOf(readGenerationParams(SettingsStore.load(), Random.nextLong(0, 1000000), default))
     }
-    val appSettings by remember {
-        mutableStateOf(readAppSettings(SettingsStore.load(), AppSettings())) }
+    var appSettings by remember { mutableStateOf(readAppSettings(SettingsStore.load(), AppSettings())) }
     val scope = rememberCoroutineScope()
     NameBaseStore.loadAll()
 
@@ -71,7 +70,7 @@ fun main() = application {
 
     Window(
         onCloseRequest = { if (screen is Screen.Project) closeRequested = true else exitApplication() },
-        title = "FantasyMap App"
+        title = "Kira's Fantasy Map"
     ) {
         when (val current = screen) {
             is Screen.Main -> MainScreen(
@@ -84,7 +83,12 @@ fun main() = application {
             is Screen.Settings -> SettingsScreen(
                 current = generationParams,
                 appSettings = appSettings,
-                onApply = { generationParams = it; SettingsStore.update { p -> it.writeTo(p) }; screen = Screen.Main },
+                onApply = { params, app ->
+                    generationParams = params
+                    appSettings = app
+                    SettingsStore.update { p -> params.writeTo(p); app.writeTo(p) }
+                    screen = Screen.Main
+                },
                 onBack = { screen = Screen.Main }
             )
             is Screen.Loading -> LoadingScreen(current.text)

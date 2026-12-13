@@ -1,23 +1,16 @@
 package net.kira.fantasymap.render.mapview
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.AlertDialog
-import androidx.compose.material.Button
-import androidx.compose.material.Slider
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import net.kira.fantasymap.editors.NoiseType
@@ -28,19 +21,10 @@ import net.kira.fantasymap.model.mapgrid.MapGrid
 import net.kira.fantasymap.model.pointshape.Lake
 import net.kira.fantasymap.model.pointshape.River
 import net.kira.fantasymap.model.society.Group
-import net.kira.fantasymap.render.LAYERS
-import net.kira.fantasymap.render.biomesColor
-import net.kira.fantasymap.render.dominant
-import net.kira.fantasymap.render.errorTextBackground
-import net.kira.fantasymap.render.errorTextColor
-import net.kira.fantasymap.render.idColor
-import net.kira.fantasymap.render.mapview.groupHint
-import net.kira.fantasymap.render.standardTextBackground
-import net.kira.fantasymap.render.standardTextColor
+import net.kira.fantasymap.render.*
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.text.iterator
 
 private const val WATER_MIN = 10f                    // границы ползунков воды реки
 private const val WATER_MAX = 100_000f
@@ -51,24 +35,40 @@ private fun sliderToWater(value: Float): Float = WATER_MIN * (WATER_MAX / WATER_
 
 @Composable
 fun PanelText(text: String) {
-    Text(text, color = standardTextColor, modifier = Modifier.background(standardTextBackground).padding(4.dp))
+    val shape = RoundedCornerShape(4.dp)
+    Text(
+        text, color = standardTextColor,
+        modifier = Modifier
+            .clip(shape)
+            .background(plateColor)
+            .border(1.dp, frameColor, shape)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    )
 }
 
 @Composable
 fun ErrorText(text: String) {
-    Text(text, color = errorTextColor, modifier = Modifier.background(errorTextBackground).padding(4.dp))
+    val shape = RoundedCornerShape(4.dp)
+    Text(
+        text, color = errorTextColor,
+        modifier = Modifier
+            .clip(shape)
+            .background(plateColor)
+            .border(1.dp, errorTextColor, shape)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+    )
 }
 
 @Composable
 fun LayersPanel(state: MapState) {
     Column(Modifier.padding(8.dp)) {
-        Button(onClick = { state.toggleLayersPanel() }) { Text(if (state.layersOpen) "Слои ▲" else "Слои ▼") }
+        ParchmentButton(onClick = { state.toggleLayersPanel() }) { Text(if (state.layersOpen) "Слои ▲" else "Слои ▼", color = standardTextColor) }
         if (state.layersOpen) {
             for (row in LAYERS.entries.chunked(3)) {
                 Row {
                     for (layer in row) {
-                        Button(onClick = { state.toggleLayer(layer) }) {
-                            Text((if (layer in state.layers) "✓ " else "") + layer.name)
+                        ParchmentButton(onClick = { state.toggleLayer(layer) }) {
+                            Text((if (layer in state.layers) "✓ " else "") + layer.name, color = standardTextColor)
                         }
                         Spacer(Modifier.width(4.dp))
                     }
@@ -113,7 +113,7 @@ fun ContextHint(state: MapState) {
 private fun BiomePanel(state: MapState) {
     Spacer(Modifier.height(4.dp))
     PanelText("Кисть: радиус ${state.brushRadius.roundToInt()}. ПКМ + перетаскивание двигает карту.")
-    Slider(
+    ParchmentSlider(
         value = state.brushRadius,
         valueRange = 3f..200f,
         onValueChange = { state.brushRadius = it },
@@ -122,10 +122,10 @@ private fun BiomePanel(state: MapState) {
     for (row in Biomes.values().toList().chunked(4)) {
         Row {
             for (biome in row) {
-                Button(onClick = { state.selectBrushBiome(biome) }) {
+                ParchmentButton(onClick = { state.selectBrushBiome(biome) }) {
                     Box(Modifier.size(12.dp).background(biomesColor(biome)))
                     Spacer(Modifier.width(4.dp))
-                    Text((if (biome == state.brushBiome) "✓ " else "") + biome.name)
+                    Text((if (biome == state.brushBiome) "✓ " else "") + biome.name, color = standardTextColor)
                 }
                 Spacer(Modifier.width(4.dp))
             }
@@ -154,30 +154,30 @@ fun EditPanel(state: MapState) {
     when {
         prompt != null -> RiverPromptButtons(state, prompt)
         currentPending != null -> Row {
-            Button(onClick = { state.keepSmallCell(currentPending) }) { Text("Оставить как есть") }
+            ParchmentButton(onClick = { state.keepSmallCell(currentPending) }) { Text("Оставить как есть", color = standardTextColor) }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { state.abortPending(currentPending) }) { Text("Отменить правку (Esc)") }
+            ParchmentButton(onClick = { state.abortPending(currentPending) }) { Text("Отменить правку (Esc)", color = standardTextColor) }
         }
         currentDrag == null && currentShapeDrag == null -> {
             Row {
-                Button(onClick = { state.undoEdit() }) { Text("Отменить (Ctrl+Z)") }
+                ParchmentButton(onClick = { state.undoEdit() }) { Text("Отменить (Ctrl+Z)", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.redoEdit() }) { Text("Повторить (Ctrl+Y)") }
+                ParchmentButton(onClick = { state.redoEdit() }) { Text("Повторить (Ctrl+Y)", color = standardTextColor) }
             }
             Spacer(Modifier.height(4.dp))
             Row {
-                Button(onClick = { state.toggleAddingLake() }) { Text(if (state.addingLake) "Отмена (Esc)" else "Добавить озеро") }
+                ParchmentButton(onClick = { state.toggleAddingLake() }) { Text(if (state.addingLake) "Отмена (Esc)" else "Добавить озеро", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.toggleAddingRiver() }) { Text(if (state.addingRiver) "Отмена (Esc)" else "Добавить реку") }
+                ParchmentButton(onClick = { state.toggleAddingRiver() }) { Text(if (state.addingRiver) "Отмена (Esc)" else "Добавить реку", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(enabled = state.selectedShape != null, onClick = { state.deleteSelectedShape() }) { Text("Удалить (Delete)") }
+                ParchmentButton(enabled = state.selectedShape != null, onClick = { state.deleteSelectedShape() }) { Text("Удалить (Delete)", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
             }
             Spacer(Modifier.height(4.dp))
             Row {
-                Button(onClick = { state.toggleBiomeMode() }) { Text(if (state.biomeMode) "Биомы: ВКЛ" else "Биомы") }
+                ParchmentButton(onClick = { state.toggleBiomeMode() }) { Text(if (state.biomeMode) "Биомы: ВКЛ" else "Биомы", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.toggleGroupMode() }) { Text(if (state.groupMode) "Группы: ВКЛ" else "Группы") }
+                ParchmentButton(onClick = { state.toggleGroupMode() }) { Text(if (state.groupMode) "Группы: ВКЛ" else "Группы", color = standardTextColor) }
             }
             if (state.biomeMode) BiomePanel(state)
             if (state.groupMode) GroupPanel(state)
@@ -187,16 +187,18 @@ fun EditPanel(state: MapState) {
 
 @Composable
 private fun RiverWaterSliders(state: MapState, river: River) {
+    @Suppress("UNUSED_VARIABLE")
+    val version = state.pendingVersion               // чтобы ползунки обновлялись, даже если параметры те же
     Spacer(Modifier.height(4.dp))
     PanelText("Вода в начале: ${river.startWater.roundToInt()}")
-    Slider(
+    ParchmentSlider(
         value = waterToSlider(river.startWater),
         onValueChange = { state.editRiverWater(river, sliderToWater(it), river.endWater) },
         onValueChangeFinished = { state.finishRiverWater(river) },
         modifier = Modifier.width(220.dp)
     )
     PanelText("Вода в конце (предел): ${river.endWater.roundToInt()}")
-    Slider(
+    ParchmentSlider(
         value = waterToSlider(river.endWater),
         onValueChange = { state.editRiverWater(river, river.startWater, sliderToWater(it)) },
         onValueChangeFinished = { state.finishRiverWater(river) },
@@ -213,9 +215,9 @@ private fun RiverPromptButtons(state: MapState, prompt: River) {
     }
     PanelText(question)
     Row {
-        Button(onClick = { state.applyRiverPrompt(prompt) }) { Text("Применить") }
+        Seal(SealKind.YES) { state.applyRiverPrompt(prompt) }
         Spacer(Modifier.width(8.dp))
-        Button(onClick = { state.discardRiverPrompt(prompt) }) { Text("Отменить правки") }
+        Seal(SealKind.NO) { state.discardRiverPrompt(prompt) }
     }
 }
 
@@ -260,13 +262,17 @@ private fun pendingHint(pending: PendingEdit, averageCellArea: Float): String {
 fun OpenPrompt(state: MapState) {
     AlertDialog(
         onDismissRequest = { state.cancelOpen() },
+        shape = RoundedCornerShape(6.dp),
+        backgroundColor = sealColor,
+        contentColor = standardTextColor,
+        modifier = Modifier.border(2.dp, frameColor, RoundedCornerShape(6.dp)),
         text = { Text("Есть несохранённые изменения. Сохранить перед открытием другой карты?") },
-        confirmButton = { Button(onClick = { state.saveAndOpen() }) { Text("Сохранить и открыть") } },
+        confirmButton = { ParchmentButton(onClick = { state.saveAndOpen() }) { Text("Сохранить и открыть", color = standardTextColor) } },
         dismissButton = {
             Row {
-                Button(onClick = { state.openWithoutSaving() }) { Text("Не сохранять") }
+                ParchmentButton(onClick = { state.openWithoutSaving() }) { Text("Не сохранять", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.cancelOpen() }) { Text("Отмена") }
+                ParchmentButton(onClick = { state.cancelOpen() }) { Text("Отмена", color = standardTextColor) }
             }
         }
     )
@@ -276,13 +282,17 @@ fun OpenPrompt(state: MapState) {
 fun ClosePrompt(state: MapState, onCancelClose: () -> Unit, onExit: () -> Unit) {
     AlertDialog(
         onDismissRequest = { state.cancelClose(onCancelClose) },
+        shape = RoundedCornerShape(6.dp),
+        backgroundColor = sealColor,
+        contentColor = standardTextColor,
+        modifier = Modifier.border(2.dp, frameColor, RoundedCornerShape(6.dp)),
         text = { Text("Есть несохранённые изменения. Сохранить перед выходом?") },
-        confirmButton = { Button(onClick = { state.saveAndExit(onExit, onCancelClose) }) { Text("Сохранить и выйти") } },
+        confirmButton = { ParchmentButton(onClick = { state.saveAndExit(onExit, onCancelClose) }) { Text("Сохранить и выйти", color = standardTextColor) } },
         dismissButton = {
             Row {
-                Button(onClick = onExit) { Text("Не сохранять") }
+                ParchmentButton(onClick = onExit) { Text("Не сохранять", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.cancelClose(onCancelClose) }) { Text("Отмена") }
+                ParchmentButton(onClick = { state.cancelClose(onCancelClose) }) { Text("Отмена", color = standardTextColor) }
             }
         }
     )
@@ -292,13 +302,17 @@ fun ClosePrompt(state: MapState, onCancelClose: () -> Unit, onExit: () -> Unit) 
 fun MenuPrompt(state: MapState) {
     AlertDialog(
         onDismissRequest = { state.cancelMenu() },
+        shape = RoundedCornerShape(6.dp),
+        backgroundColor = sealColor,
+        contentColor = standardTextColor,
+        modifier = Modifier.border(2.dp, frameColor, RoundedCornerShape(6.dp)),
         text = { Text("Есть несохранённые изменения. Сохранить перед выходом в меню?") },
-        confirmButton = { Button(onClick = { state.saveAndToMenu() }) { Text("Сохранить и выйти") } },
+        confirmButton = { ParchmentButton(onClick = { state.saveAndToMenu() }) { Text("Сохранить и выйти", color = standardTextColor) } },
         dismissButton = {
             Row {
-                Button(onClick = { state.toMenuWithoutSaving() }) { Text("Не сохранять") }
+                ParchmentButton(onClick = { state.toMenuWithoutSaving() }) { Text("Не сохранять", color = standardTextColor) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = { state.cancelMenu() }) { Text("Отмена") }
+                ParchmentButton(onClick = { state.cancelMenu() }) { Text("Отмена", color = standardTextColor) }
             }
         }
     )
@@ -309,8 +323,8 @@ fun InfoPanel(state: MapState) {
     Column(Modifier.padding(8.dp)) {
         Row {
             for (field in GroupField.entries) {
-                Button(onClick = { state.toggleList(field) }) {
-                    Text((if (state.listKind == field) "✓ " else "") + field.title)
+                ParchmentButton(onClick = { state.toggleList(field) }) {
+                    Text((if (state.listKind == field) "✓ " else "") + field.title, color = standardTextColor)
                 }
                 Spacer(Modifier.width(4.dp))
             }
@@ -338,8 +352,8 @@ private fun CellGroups(state: MapState, cell: Cell) {
     PanelText("Клетка №${cell.id}, население ${cell.population}")
     Row {
         for (field in GroupField.entries) {
-            Button(onClick = { state.toggleField(field) }) {
-                Text((if (field in state.infoFields) "✓ " else "") + field.title)
+            ParchmentButton(onClick = { state.toggleField(field) }) {
+                Text((if (field in state.infoFields) "✓ " else "") + field.title, color = standardTextColor)
             }
             Spacer(Modifier.width(4.dp))
         }
@@ -353,7 +367,7 @@ fun GroupPanel(state: MapState) {
     Spacer(Modifier.height(4.dp))
     PanelText("Кисть: радиус ${state.brushRadius.roundToInt()}. Регион: ${state.regionCells.size} клеток, " +
             "население ${state.regionCells.sumOf { it.population.toLong() }}")
-    Slider(
+    ParchmentSlider(
         value = state.brushRadius,
         valueRange = 3f..200f,
         onValueChange = { state.brushRadius = it },
@@ -367,9 +381,9 @@ fun GroupPanel(state: MapState) {
                         "${nameOf(grid, GroupField.RELIGION, row.religionId)} — ${row.share.roundToInt()}%"
             )
             Spacer(Modifier.width(4.dp))
-            Button(onClick = { state.removeRow(index) }) { Text("✕") }
+            ParchmentButton(onClick = { state.removeRow(index) }) { Text("✕", color = standardTextColor) }
         }
-        Slider(
+        ParchmentSlider(
             value = row.share.coerceIn(0f, 100f),
             valueRange = 0f..100f,
             onValueChange = { state.setRowPercent(index, it) },
@@ -387,28 +401,28 @@ fun GroupPanel(state: MapState) {
         IdChoice("Раса", grid.races.map { it.outName }, state.newRaceId) { state.newRaceId = it }
         IdChoice("Культура", grid.cultures.map { it.name }, state.newCultureId) { state.newCultureId = it }
         IdChoice("Религия", grid.religions.map { it.name }, state.newReligionId) { state.newReligionId = it }
-        Button(onClick = { state.addRow() }) { Text("Добавить группу") }
+        ParchmentButton(onClick = { state.addRow() }) { Text("Добавить группу", color = standardTextColor) }
 
         Spacer(Modifier.height(4.dp))
         PanelText("Шум:")
         Row {
             for (type in NoiseType.entries) {
-                Button(onClick = { state.noiseType = type }) {
-                    Text((if (type == state.noiseType) "✓ " else "") + type.title)
+                ParchmentButton(onClick = { state.noiseType = type }) {
+                    Text((if (type == state.noiseType) "✓ " else "") + type.title, color = standardTextColor)
                 }
                 Spacer(Modifier.width(4.dp))
             }
         }
         PanelText("Сила шума: ${(state.noiseAmplitude * 100).roundToInt()}%")
-        Slider(
+        ParchmentSlider(
             value = state.noiseAmplitude,
             onValueChange = { state.noiseAmplitude = it },
             modifier = Modifier.width(220.dp)
         )
         Row {
-            Button(enabled = state.regionRows.isNotEmpty(), onClick = { state.applyGroups() }) { Text("Применить") }
+            ParchmentButton(enabled = state.regionRows.isNotEmpty(), onClick = { state.applyGroups() }) { Text("Применить", color = standardTextColor) }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { state.resetRegion() }) { Text("Сбросить регион") }
+            ParchmentButton(onClick = { state.resetRegion() }) { Text("Сбросить регион", color = standardTextColor) }
         }
     }
 }
@@ -420,7 +434,7 @@ private fun IdChoice(title: String, names: List<String>, selected: Int, onSelect
     for (row in names.withIndex().toList().chunked(5)) {
         Row {
             for ((id, name) in row) {
-                Button(onClick = { onSelect(id) }) { Text((if (id == selected) "✓ " else "") + name) }
+                ParchmentButton(onClick = { onSelect(id) }) { Text((if (id == selected) "✓ " else "") + name, color = standardTextColor) }
                 Spacer(Modifier.width(4.dp))
             }
         }
