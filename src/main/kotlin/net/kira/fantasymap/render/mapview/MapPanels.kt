@@ -78,19 +78,22 @@ fun LayersPanel(state: MapState) {
     }
 }
 
-private fun contextHint(cell: Cell, layers: Set<LAYERS>, grid: MapGrid): String? = when {
-    LAYERS.POPULATION in layers -> "Население ${cell.population}"
-    cell.height > 0 && LAYERS.RACES in layers ->
-        groupHint(cell, grid.races.size, { it.raceId }) { grid.races[it].let { r -> "${r.outName} / ${r.inName}" } }
-    cell.height > 0 && LAYERS.CULTURES in layers ->
-        groupHint(cell, grid.cultures.size, { it.cultureId }) { grid.cultures[it].name }
-    cell.height > 0 && LAYERS.RELIGIONS in layers ->
-        groupHint(cell, grid.religions.size, { it.religionId }) { grid.religions[it].name }
-    LAYERS.BIOMES in layers -> cell.biome?.name
-    cell.height <= 0 -> "Высота ${cell.height}"
-    LAYERS.MOISTURE in layers -> "Влажность %.2f".format(cell.moisture)
-    LAYERS.HEIGHT in layers -> "Высота ${cell.height}"
-    else -> null
+private fun contextHint(cell: Cell, layers: Set<LAYERS>, grid: MapGrid): List<String> = buildList {
+    for (layer in LAYERS.entries) {
+        if (layer !in layers || layer.type != LAYERS_TYPE.FILL) continue
+        val line = when (layer) {
+            LAYERS.POPULATION -> "Население ${cell.population}"
+            LAYERS.BIOMES -> cell.biome?.name
+            LAYERS.RACES -> if (cell.height > 0) groupHint(cell, grid.races.size, { it.raceId }) { grid.races[it].let { r -> "${r.outName} / ${r.inName}" } } else null
+            LAYERS.CULTURES -> if (cell.height > 0) groupHint(cell, grid.cultures.size, { it.cultureId }) { grid.cultures[it].name } else null
+            LAYERS.RELIGIONS -> if (cell.height > 0) groupHint(cell, grid.religions.size, { it.religionId }) { grid.religions[it].name } else null
+            LAYERS.MOISTURE -> if (cell.height > 0) "Влажность %.2f".format(cell.moisture) else null
+            LAYERS.HEIGHT -> "Высота ${cell.height}"
+            else -> null
+        }
+        line?.let { add(it) }
+    }
+    if (isEmpty() && cell.height <= 0) add("Высота ${cell.height}")
 }
 
 private fun groupHint(cell: Cell, count: Int, selector: (Group) -> Int, name: (Int) -> String): String? {
@@ -105,7 +108,9 @@ fun ContextHint(state: MapState) {
     val text = contextHint(cell, state.layers, state.grid) ?: return
     val position = state.hoverPosition
     Box(Modifier.offset { IntOffset(position.x.roundToInt() + 16, position.y.roundToInt() + 16) }) {
-        PanelText(text)
+        Column {
+            for (line in text) PanelText(line)
+        }
     }
 }
 

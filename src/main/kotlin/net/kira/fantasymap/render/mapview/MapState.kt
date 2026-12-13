@@ -20,6 +20,8 @@ import net.kira.fantasymap.model.pointshape.PointShape
 import net.kira.fantasymap.model.pointshape.River
 import net.kira.fantasymap.model.society.GroupShare
 import net.kira.fantasymap.render.LAYERS
+import net.kira.fantasymap.render.LAYERS_TYPE
+import net.kira.fantasymap.render.MAX_FILL_LAYERS
 import net.kira.fantasymap.render.TileCache
 import net.kira.fantasymap.render.chooseFile
 import net.kira.fantasymap.render.levelForScale
@@ -118,6 +120,13 @@ class MapState(val grid: MapGrid,
     // ---- Слои ----
 
     fun toggleLayer(layer: LAYERS) {
+        val fillCount = layers.count { it.type == LAYERS_TYPE.FILL }
+        if (layer !in layers && layer.type == LAYERS_TYPE.FILL && fillCount >= MAX_FILL_LAYERS) {
+            message = "Максимальное количество слоев: $MAX_FILL_LAYERS, уберите один."
+            requestFocus()
+            return
+        }
+        message = null
         layers = if (layer in layers) layers - layer else layers + layer
         val halfWidth = canvasSize.width / 2f / camera.scale
         val halfHeight = canvasSize.height / 2f / camera.scale

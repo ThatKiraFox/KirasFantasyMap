@@ -68,6 +68,7 @@ class TileCache(
     @Volatile var layers: Set<LAYERS> = setOf(LAYERS.LAKES, LAYERS.RIVERS, LAYERS.CONTEXT_HINT)
         private set
 
+
     fun <T> editingGrid(action: () -> T): T = gridLock.write(action)
 
     fun setLayers(value: Set<LAYERS>, level: Int, minX: Float, minY: Float, maxX: Float, maxY: Float, curvesMinLevel: Int) {
@@ -157,6 +158,7 @@ fun renderTile(grid: MapGrid, cellIndex: CellIndex, key: TileKey, worldWidth: Fl
 
     val bitmap = ImageBitmap(TILE_SIZE, TILE_SIZE)
     val canvas = Canvas(bitmap)
+    val fills = LAYERS.entries.filter { it in layers && it.type == LAYERS_TYPE.FILL }
 
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(TILE_SIZE.toFloat(), TILE_SIZE.toFloat())) {
         val path = Path()
@@ -173,15 +175,9 @@ fun renderTile(grid: MapGrid, cellIndex: CellIndex, key: TileKey, worldWidth: Fl
             }
             path.close()
             val color = when {
-                cell.height <= 0 && LAYERS.BIOMES !in layers -> waterColor(cell.height) // море всегда
-                LAYERS.RACES in layers -> groupColor(cell, grid.races.size) { it.raceId }
-                LAYERS.CULTURES in layers -> groupColor(cell, grid.cultures.size) { it.cultureId }
-                LAYERS.RELIGIONS in layers -> groupColor(cell, grid.religions.size) { it.religionId }
-                LAYERS.POPULATION in layers -> populationColor(cell, grid.maxPopulationDensity, grid.merkatorProjection)
-                LAYERS.BIOMES in layers -> biomesColor(cell.biome!!)                   // когда появятся биомы
-                LAYERS.MOISTURE in layers -> moistureColor(cell.moisture)
-                LAYERS.HEIGHT in layers -> heightColor(cell.height, maxHeight)
-                else -> Color.White                                             // pure landmass
+                cell.height <= 0 -> if (LAYERS.BIOMES in fills) biomesColor(cell.biome!!) else waterColor(cell.height)
+                fills.isEmpty() -> Color.White
+                else -> averageColor(fills.map { fillColor(it, cell, grid, maxHeight) })
             }
             drawPath(path, color)
             drawPath(path, if (LAYERS.CELLS in layers) Color.Black else color, style = seamStroke)
@@ -308,4 +304,23 @@ fun populationColor(cell: Cell, maxDensity: Float, merkatorProjection: Boolean):
     if (maxDensity <= 0f) return Color.Red
     val density = cell.population / cell.statisticalArea(merkatorProjection)
     return lerp(Color.Red, Color.Green, (density / maxDensity).coerceIn(0f, 1f))
+}
+
+private fun fillColor(layer: LAYERS, cell: Cell, grid: MapGrid, maxHeight: Int): Color = when (layer) {
+    LAYERS.HEIGHT -> heightColor(cell.height, maxHeight)
+    LAYERS.MOISTURE -> moistureColor(cell.moisture)
+    LAYERS.BIOMES -> biomesColor(cell.biome!!)
+    LAYERS.POPULATION -> populationColor(cell, grid.maxPopulationDensity, grid.merkatorProjection)
+    LAYERS.RACES -> groupColor(cell, grid.races.size) { it.raceId }
+    LAYERS.CULTURES -> groupColor(cell, grid.cultures.size) { it.cultureId }
+    LAYERS.RELIGIONS -> groupColor(cell, grid.religions.size) { it.religionId }
+    else -> Color.White
+}
+
+fun averageColor(colors: List<Color>): Color {
+    if (colors.size == 1) return colors[0]
+    val n = colors.size
+    return Color(colors.sumOf { it.red.toDouble() }.toFloat() / n,
+        colors.sumOf { it.green.toDouble() }.toFloat() / n,
+        colors.sumOf { it.blue.toDouble() }.toFloat() / n)
 }
