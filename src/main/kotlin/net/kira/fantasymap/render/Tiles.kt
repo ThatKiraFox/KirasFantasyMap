@@ -26,6 +26,8 @@ import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import org.jetbrains.skia.Image as SkiaImage
 
 const val TILE_SIZE = 512
@@ -233,6 +235,21 @@ fun renderTile(grid: MapGrid, cellIndex: CellIndex, key: TileKey, worldWidth: Fl
                 }
             }
         }
+        if (LAYERS.RESOURCE_ICONS in layers && key.level >= RESOURCE_ICONS_MIN_LEVEL) {
+            for (cell in candidates) {
+                if (cell.isRemoved || cell.resource.isEmpty()) continue
+                if (cell.maxX < minX || cell.minX > maxX || cell.maxY < minY || cell.minY > maxY) continue
+                val resource = topResourceId(cell)?.let { grid.resources.getOrNull(it) } ?: continue
+                val icon = resourceIcon(resource) ?: continue
+                val (cx, cy) = cell.getCenter()
+                drawImage(
+                    icon,
+                    dstOffset = IntOffset(((cx - minX) * pixelsPerWorldUnit - RESOURCE_ICON_PIXELS / 2).roundToInt(),
+                        ((maxY - cy) * pixelsPerWorldUnit - RESOURCE_ICON_PIXELS / 2).roundToInt()),
+                    dstSize = IntSize(RESOURCE_ICON_PIXELS, RESOURCE_ICON_PIXELS)
+                )
+            }
+        }
     }
     return bitmap
 }
@@ -314,6 +331,7 @@ private fun fillColor(layer: LAYERS, cell: Cell, grid: MapGrid, maxHeight: Int):
     LAYERS.RACES -> groupColor(cell, grid.races.size) { it.raceId }
     LAYERS.CULTURES -> groupColor(cell, grid.cultures.size) { it.cultureId }
     LAYERS.RELIGIONS -> groupColor(cell, grid.religions.size) { it.religionId }
+    LAYERS.RESOURCES -> resourceColor(cell)
     else -> Color.White
 }
 

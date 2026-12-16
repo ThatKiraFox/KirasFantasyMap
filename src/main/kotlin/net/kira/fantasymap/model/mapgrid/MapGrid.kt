@@ -1,5 +1,6 @@
 package net.kira.fantasymap.model.mapgrid
 
+import net.kira.fantasymap.model.resourses.Resource
 import net.kira.fantasymap.model.pointshape.Lake
 import net.kira.fantasymap.model.pointshape.PointShape
 import net.kira.fantasymap.model.pointshape.River
@@ -23,6 +24,7 @@ class MapGrid {
     var races: List<Race> = emptyList()
     var cultures: List<Culture> = emptyList()
     var religions: List<Religion> = emptyList()
+    var resources: List<Resource> = emptyList()
 
     fun addVertex(x: Float, y: Float): Vertex =
         Vertex(allVertices.size, x, y).also {

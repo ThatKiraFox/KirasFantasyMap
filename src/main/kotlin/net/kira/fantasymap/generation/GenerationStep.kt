@@ -12,6 +12,7 @@ import net.kira.fantasymap.generation.hydrology.assignRivers
 import net.kira.fantasymap.generation.hydrology.createLakes
 import net.kira.fantasymap.generation.hydrology.createRivers
 import net.kira.fantasymap.generation.hydrology.cutRivers
+import net.kira.fantasymap.generation.resources.assignResources
 import net.kira.fantasymap.generation.society.assignRacePotential
 import net.kira.fantasymap.generation.society.createCultures
 import net.kira.fantasymap.generation.society.createRaces
@@ -20,6 +21,7 @@ import net.kira.fantasymap.generation.society.expandCultures
 import net.kira.fantasymap.generation.society.expandReligions
 import net.kira.fantasymap.generation.society.findPopulationCores
 import net.kira.fantasymap.generation.society.placeCores
+import net.kira.fantasymap.model.resourses.DEFAULT_RESOURCES
 import net.kira.fantasymap.render.curveEdges
 import kotlin.random.Random
 
@@ -55,7 +57,11 @@ enum class GenerationStep(val id: Int, val run: (GenerationContext) -> Unit) {
         c.culturePotential = expandCultures(c.grid, c.cultures, cores.cultures, c.params.riverThreshold)
         c.religionPotential = expandReligions(c.grid, c.religions, cores.religions, c.params.riverThreshold)
     }),
-    POPULATION(12, {c -> assignPopulation(c) });
+    POPULATION(12, {c -> assignPopulation(c) }),
+    RESOURCES(17, { c ->
+        c.grid.resources = DEFAULT_RESOURCES
+        assignResources(c.grid, c.grid.resources, c.params.seed, c.params.riverThreshold)
+    });
 
     companion object {
         fun byId(id: Int): GenerationStep = entries
@@ -80,4 +86,5 @@ fun GenerationStep.loadingString() = when (this) {
     GenerationStep.POPULATION_CORES -> "Вычисляем где будет вечеринка"
     GenerationStep.CULTURES_AND_RELIGIONS -> "Добавляем сомнительные традиции"
     GenerationStep.EXPANSION -> "Проводим священные войны"
+    GenerationStep.RESOURCES -> "Делимся координатами с кладменом"
 }

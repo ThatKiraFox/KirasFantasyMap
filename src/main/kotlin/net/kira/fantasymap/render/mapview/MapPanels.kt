@@ -82,6 +82,10 @@ private fun contextHint(cell: Cell, layers: Set<LAYERS>, grid: MapGrid): List<St
     for (layer in LAYERS.entries) {
         if (layer !in layers || layer.type != LAYERS_TYPE.FILL) continue
         val line = when (layer) {
+            LAYERS.RESOURCES -> if (cell.height > 0) {
+                if (cell.resource.isEmpty()) "Ресурсов нет"
+                else cell.resource.joinToString { "${grid.resources[it.resourceId].name} ${it.amount.roundToInt()}" }
+            } else null
             LAYERS.POPULATION -> "Население ${cell.population}"
             LAYERS.BIOMES -> cell.biome?.name
             LAYERS.RACES -> if (cell.height > 0) groupHint(cell, grid.races.size, { it.raceId }) { grid.races[it].let { r -> "${r.outName} / ${r.inName}" } } else null
