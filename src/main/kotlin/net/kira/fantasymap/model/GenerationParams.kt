@@ -21,5 +21,7 @@ class GenerationParams(
     val curveIterations: Int = DEFAULT_ITERATIONS,
     val curveDisplacement: Float = DEFAULT_DISPLACEMENT,
     val reliefPreset: ReliefPreset = ReliefPreset.CONTINENT,
-    val planet: Boolean = true
+    val planet: Boolean = true,
+    val maxTechEra: TechEra = TechEra.MEDIEVAL,
+    val maxMagicEra: MagicEra = MagicEra.NONE
 )

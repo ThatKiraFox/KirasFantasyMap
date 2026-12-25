@@ -1,15 +1,15 @@
 package net.kira.fantasymap.model.society
 
 enum class SettlementPattern(
-    val populationCount: Float,   // как POPULATION_COUNT
     val burgMinDistance: Float,   // как CORE_MIN_DISTANCE, км
     val fillDecay: Float,         // как FILL_DECAY, км
-    val fillMin: Float            // как FILL_MIN
+    val fillMin: Float,            // как FILL_MIN
+    val techEraModifier: Float
 ) {
-    URBAN(120f, 150f, 200f, 0.05f),
-    RURAL(80f, 250f, 300f, 0.1f),      // равно текущим константам
-    TRIBAL(80f, 120f, 150f, 0.1f),
-    NOMADIC(40f, 500f, 1000f, 0.3f)
+    URBAN(150f, 200f, 0.05f, 1.25f),
+    RURAL(250f, 300f, 0.1f, 1f),      // равно текущим константам
+    TRIBAL( 120f, 150f, 0.1f, 0.8f),
+    NOMADIC( 500f, 1000f, 0.3f, 0.6f)
 }
 class Culture(
     val id: Int,

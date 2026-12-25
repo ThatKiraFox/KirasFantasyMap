@@ -1,6 +1,8 @@
 package net.kira.fantasymap.model.mapgrid
 
 import net.kira.fantasymap.model.Biomes
+import net.kira.fantasymap.model.MagicEra
+import net.kira.fantasymap.model.TechEra
 import net.kira.fantasymap.model.resourses.ResourceGroup
 import net.kira.fantasymap.model.society.Group
 import java.lang.Math.toRadians
@@ -37,6 +39,9 @@ class Cell(val id: Int) {
     var population: Int = 0
     val groups = ArrayList<Group>()
     val resource = ArrayList<ResourceGroup>()
+    var techEra: TechEra? = null
+    var magicEra: MagicEra? = null
+
 
     var isRemoved = false
 

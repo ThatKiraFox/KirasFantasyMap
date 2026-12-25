@@ -52,16 +52,20 @@ enum class GenerationStep(val id: Int, val run: (GenerationContext) -> Unit) {
         c.grid.religions = c.religions
         c.startingCores = placeCores(c.populationCores, c.cultures, c.religions, random)
     }),
+    //Prob will be needed to move
     EXPANSION(16, { c ->
         val cores = c.startingCores!!
-        c.culturePotential = expandCultures(c.grid, c.cultures, cores.cultures, c.params.riverThreshold)
+        c.culturePotential = expandCultures(c.grid, c.cultures, cores.cultures, c.params.riverThreshold) //Mix here
         c.religionPotential = expandReligions(c.grid, c.religions, cores.religions, c.params.riverThreshold)
     }),
     POPULATION(12, {c -> assignPopulation(c) }),
     RESOURCES(17, { c ->
         c.grid.resources = DEFAULT_RESOURCES
         assignResources(c.grid, c.grid.resources, c.params.seed, c.params.riverThreshold)
-    });
+    }),
+    TECH_ERA(18, {}),
+    MAGIC_ERA(19, {});
+
 
     companion object {
         fun byId(id: Int): GenerationStep = entries
@@ -71,7 +75,7 @@ enum class GenerationStep(val id: Int, val run: (GenerationContext) -> Unit) {
 
 fun GenerationStep.loadingString() = when (this) {
     GenerationStep.CURVE_EDGES -> "Чтобы хлопнуть в ладоши нужны две руки..."
-    GenerationStep.HEIGHT -> "Все равно будет выше, чем ты."
+    GenerationStep.HEIGHT -> "Все равно будет выше, чем ты"
     GenerationStep.LATITUDE -> "Длина имеет значение("
     GenerationStep.TEMPERATURE -> "К сожалению, косинусы и синусы пригодились"
     GenerationStep.MOISTURE -> "Закрываем окна на собрании душнил"
@@ -87,4 +91,6 @@ fun GenerationStep.loadingString() = when (this) {
     GenerationStep.CULTURES_AND_RELIGIONS -> "Добавляем сомнительные традиции"
     GenerationStep.EXPANSION -> "Проводим священные войны"
     GenerationStep.RESOURCES -> "Делимся координатами с кладменом"
+    GenerationStep.TECH_ERA -> "Выделяем субсидии для ученых"
+    GenerationStep.MAGIC_ERA -> "Познаем альтернативную энергию"
 }

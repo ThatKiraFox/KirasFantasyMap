@@ -1,6 +1,7 @@
 package net.kira.fantasymap.render
 
 import androidx.compose.ui.graphics.Color
+import net.kira.fantasymap.model.TechEra
 
 val WATER_COLORS = listOf<Color>(Color(0xFF64A0C2), Color(0xFF0B5EAC))
 val GROUND_COLORS = listOf<Color>(Color(0xFF778F51),
@@ -59,3 +60,14 @@ val sealColor = Color(0xFF3B2412)
 val yesSealColor = Color(0xFF3F7D3A)
 val noSealColor = Color(0xFF9B2D2D)
 val goldColor = Color(0xFFC9A24A)
+
+fun TechEra.eraColor(): Color = when(this) {
+    TechEra.STONE_AGE  -> Color(0x6B5B4B)
+    TechEra.BRONZE_AGE -> Color(0x9C6B3F)
+    TechEra.IRON_AGE   -> Color(0x7A8A99)
+    TechEra.MEDIEVAL   -> Color(0x5E7A4E)
+    TechEra.INDUSTRIAL -> Color(0x8A5A3C)
+    TechEra.ELECTRIC   -> Color(0xC9A227)
+    TechEra.MODERN     -> Color(0x3F7FA6)
+    TechEra.CYBER      -> Color(0xB03A8C)
+}

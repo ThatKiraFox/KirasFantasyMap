@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.sp
 import net.kira.fantasymap.generation.general.ReliefPreset
 import net.kira.fantasymap.model.AppSettings
 import net.kira.fantasymap.model.GenerationParams
+import net.kira.fantasymap.model.MagicEra
+import net.kira.fantasymap.model.TechEra
 import net.kira.fantasymap.render.mapview.ErrorText
 import net.kira.fantasymap.render.mapview.PanelText
 import kotlin.math.roundToInt
@@ -90,6 +92,8 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
     var curvesMinLevel by remember { mutableStateOf(appSettings.curvesMinLevel) }
     var reliefPreset by remember { mutableStateOf(current.reliefPreset) }
     var planet by remember { mutableStateOf(current.planet) }
+    var maxTechEra by remember { mutableStateOf(current.maxTechEra) }
+    var maxMagicEra by remember { mutableStateOf(current.maxMagicEra) }
 
     val params = run {
         val w = width.toFloatOrNull()
@@ -111,13 +115,15 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
         val cd = curveDisplacement
         val rp = reliefPreset
         val pla = planet
+        val te = maxTechEra
+        val me = maxMagicEra
         if (w != null && h != null && m != null && lf != null && lt != null && s != null &&
             w > 0 && h > 0 && m > 0 && lf >= -90 && lt <= 90 && lf < lt && et != null && nt != null && st != null &&
             lr != null && hum != null && rt !=null)
             GenerationParams(w, h, cellCount, s, m, fraction,
                 lf, lt, et, nt, st, lr, hum,
                 lakeMinMoisture, rt, bf, hp, mp, ci, cd,
-                rp, pla)
+                rp, pla, te, me)
         else null
     }
 
@@ -173,6 +179,36 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
                         }
                         Spacer(Modifier.height(14.dp))
                     }
+                    var expandedTech by remember { mutableStateOf(false) }
+                    var expandedMagic by remember { mutableStateOf(false) }
+                    PanelText("Максимальная техническая эра")
+                    Box {
+                        ParchmentButton(onClick = {expandedTech = true}) {
+                            Text("Текущая эра: ${maxTechEra}", color = standardTextColor)
+                        }
+                        DropdownMenu(expandedTech, onDismissRequest = { expandedTech = false }) {
+                            for (era in TechEra.entries) {
+                                DropdownMenuItem(onClick = {maxTechEra = era}) {
+                                    Text(era.toString())
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    PanelText("Максимальная магическая эра")
+                    Box {
+                        ParchmentButton(onClick = {expandedMagic = true}) {
+                            Text("Текущая эра: ${maxMagicEra}", color = standardTextColor)
+                        }
+                        DropdownMenu(expandedMagic, onDismissRequest = { expandedMagic = false }) {
+                            for (era in MagicEra.entries) {
+                                DropdownMenuItem(onClick = {maxMagicEra = era}) {
+                                    Text(era.toString())
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
                     PanelText("Число клеток: ${cellCount / 1000}k")
                     ParchmentSlider(
                         value = cellCount / 1000f,

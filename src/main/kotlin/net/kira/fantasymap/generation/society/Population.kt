@@ -6,6 +6,7 @@ import net.kira.fantasymap.generation.general.reach
 import net.kira.fantasymap.generation.general.setGroups
 import net.kira.fantasymap.generation.general.slope
 import net.kira.fantasymap.model.Biomes
+import net.kira.fantasymap.model.TechEra
 import net.kira.fantasymap.model.mapgrid.Cell
 import net.kira.fantasymap.model.society.Group
 import net.kira.fantasymap.model.society.GroupShare
@@ -47,7 +48,8 @@ fun assignPopulation(c: GenerationContext) {
         factor *= 1f - 0.8f * (slope(grid, cell) / 40f).coerceIn(0f, 1f)                              // уклон
         factor *= 0.8f + 0.2f * ((cell.temperature + 10f) / 30f).coerceIn(0f, 1f)               // температура
         factor *= raceFactor(c, cell) * cultureFactor(c, cell)
-        base[cell.id] = biome.arableFraction() * patternOf(cell).populationCount * factor
+        val techEra: TechEra = cell.techEra?:TechEra.MEDIEVAL
+        base[cell.id] = biome.arableFraction() * techEra.agrarianProductivityModifier * factor
     }
 
     var density = base

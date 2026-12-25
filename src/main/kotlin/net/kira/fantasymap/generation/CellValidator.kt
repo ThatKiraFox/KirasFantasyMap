@@ -25,16 +25,10 @@ class CellValidator {
     // true, если контур клетки пересекает сам себя.
     fun selfIntersects(cell: Cell): Boolean {
         var count = 0
-        cell.forEachPoint { x, y ->
-            if (count * 2 + 2 > buffer.size) buffer = buffer.copyOf(buffer.size * 2)
-            buffer[count * 2] = x
-            buffer[count * 2 + 1] = y
-            count++
-        }
         var hasNaN = false
         cell.forEachPoint { x, y ->
-            if (x.isNaN() || y.isNaN()) hasNaN = true
             if (count * 2 + 2 > buffer.size) buffer = buffer.copyOf(buffer.size * 2)
+            if (x.isNaN() || y.isNaN()) hasNaN = true
             buffer[count * 2] = x
             buffer[count * 2 + 1] = y
             count++
