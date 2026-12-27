@@ -3,6 +3,8 @@ package net.kira.fantasymap.repository
 import net.kira.fantasymap.generation.general.ReliefPreset
 import net.kira.fantasymap.model.AppSettings
 import net.kira.fantasymap.model.GenerationParams
+import net.kira.fantasymap.model.MagicEra
+import net.kira.fantasymap.model.TechEra
 import java.io.File
 import java.util.*
 
@@ -47,6 +49,8 @@ fun GenerationParams.writeTo(p: Properties) {
     p["reliefPreset"] = reliefPreset.name
     p["planet"] = planet.toString()
     p["merkatorProjection"] = mercatorProjection.toString()
+    p["maxTechEra"] = maxTechEra.toString()
+    p["maxMagicEra"] = maxMagicEra.toString()
 }
 
 fun AppSettings.writeTo(p: Properties) {
@@ -83,8 +87,11 @@ fun readGenerationParams(p: Properties, seed: Long, default: GenerationParams): 
             ?: default.reliefPreset,
         planet = b("planet", default.planet),
         mercatorProjection = b("merkatorProjection", default.mercatorProjection),
+        maxTechEra = TechEra.entries.firstOrNull { it.name == p.getProperty("maxTechEra")} ?: default.maxTechEra,
+        maxMagicEra = MagicEra.entries.firstOrNull { it.name == p.getProperty("maxMagicEra")} ?: default.maxMagicEra
     )
 }
+
 
 fun readAppSettings(p: Properties, default: AppSettings): AppSettings {
     fun i(key: String, d: Int) = p.getProperty(key)?.toIntOrNull() ?: d

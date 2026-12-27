@@ -5,5 +5,6 @@ class RaceTemplate(
     val livingPreferences: Set<LivingPreference>,
     val lifespan: Int,
     val fertilityModifier: Float,
-    val description: String = ""
+    val description: String = "",
+    val magicUsers: Float
 )

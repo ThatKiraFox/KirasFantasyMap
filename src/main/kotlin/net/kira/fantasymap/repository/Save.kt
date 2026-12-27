@@ -6,6 +6,8 @@ import net.kira.fantasymap.generation.GenerationStep
 import net.kira.fantasymap.generation.general.ReliefPreset
 import net.kira.fantasymap.generation.general.generateMap
 import net.kira.fantasymap.model.GenerationParams
+import net.kira.fantasymap.model.MagicEra
+import net.kira.fantasymap.model.TechEra
 import net.kira.fantasymap.model.mapgrid.CellIndex
 import net.kira.fantasymap.model.mapgrid.MapGrid
 import java.io.DataInputStream
@@ -51,6 +53,8 @@ class SaveFile(val params: GenerationParams, val steps: List<GenerationStep>, va
                 out.writeFloat(params.curveDisplacement)
                 out.writeUTF(params.reliefPreset.name)
                 out.writeBoolean(params.planet)
+                out.writeUTF(params.maxTechEra.name)
+                out.writeUTF(params.maxMagicEra.name)
                 out.writeInt(steps.size)
                 for (step in steps) out.writeInt(step.id)
 
@@ -79,7 +83,8 @@ class SaveFile(val params: GenerationParams, val steps: List<GenerationStep>, va
                         input.readFloat(), input.readFloat(), input.readFloat(),
                         input.readFloat(), input.readFloat(), input.readFloat(), input.readFloat(),
                         input.readFloat(), input.readFloat(), input.readBoolean(),
-                        input.readInt(), input.readFloat(), ReliefPreset.valueOf(input.readUTF()), input.readBoolean()
+                        input.readInt(), input.readFloat(), ReliefPreset.valueOf(input.readUTF()), input.readBoolean(),
+                        TechEra.valueOf(input.readUTF()), MagicEra.valueOf(input.readUTF())
                     )
                     val steps = List(input.readInt()) { GenerationStep.byId(input.readInt()) }
                     val edits = List(input.readInt()) { Edit.read(input) }

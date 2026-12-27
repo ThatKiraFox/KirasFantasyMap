@@ -15,6 +15,8 @@ enum class LAYERS(val type: LAYERS_TYPE) {
     CULTURES(LAYERS_TYPE.FILL),     //Карта культур
     RELIGIONS(LAYERS_TYPE.FILL),    //Карта религий
     RESOURCES(LAYERS_TYPE.FILL),        //Заливка по самому обильному ресурсу клетки
+    TECH_ERA(LAYERS_TYPE.FILL),
+    MAGIC_ERA(LAYERS_TYPE.FILL),
     RESOURCE_ICONS(LAYERS_TYPE.OVERLAY),   //Иконки ресурсов (WIP, пока иконок нет, ничего не рисует)
     LAKES(LAYERS_TYPE.OVERLAY), //Озера. Рисуются поверх
     RIVERS(LAYERS_TYPE.OVERLAY), //Реки. Рисуются поверх

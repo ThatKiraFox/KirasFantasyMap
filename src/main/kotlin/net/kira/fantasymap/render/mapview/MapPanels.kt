@@ -82,6 +82,8 @@ private fun contextHint(cell: Cell, layers: Set<LAYERS>, grid: MapGrid): List<St
     for (layer in LAYERS.entries) {
         if (layer !in layers || layer.type != LAYERS_TYPE.FILL) continue
         val line = when (layer) {
+            LAYERS.TECH_ERA -> if (cell.height > 0) cell.techEra?.name else null
+            LAYERS.MAGIC_ERA -> if (cell.height > 0) cell.magicEra?.name else null
             LAYERS.RESOURCES -> if (cell.height > 0) {
                 if (cell.resource.isEmpty()) "Ресурсов нет"
                 else cell.resource.joinToString { "${grid.resources[it.resourceId].name} ${it.amount.roundToInt()}" }

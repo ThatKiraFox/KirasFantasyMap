@@ -332,6 +332,8 @@ private fun fillColor(layer: LAYERS, cell: Cell, grid: MapGrid, maxHeight: Int):
     LAYERS.CULTURES -> groupColor(cell, grid.cultures.size) { it.cultureId }
     LAYERS.RELIGIONS -> groupColor(cell, grid.religions.size) { it.religionId }
     LAYERS.RESOURCES -> resourceColor(cell)
+    LAYERS.TECH_ERA -> cell.techEra?.eraColor() ?: noGroupColor
+    LAYERS.MAGIC_ERA -> cell.magicEra?.eraColor() ?: noGroupColor
     else -> Color.White
 }
 

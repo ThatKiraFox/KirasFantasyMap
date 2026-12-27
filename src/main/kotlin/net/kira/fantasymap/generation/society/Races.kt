@@ -20,7 +20,7 @@ val RACE_TEMPLATES = listOf(
             LivingPreference.Biome(Biomes.FLOODPLAIN, 0.3f),
             LivingPreference.Coastal(100, 0.2f)
         ),
-        lifespan = 70, fertilityModifier = 1.0f
+        lifespan = 70, fertilityModifier = 1.0f, magicUsers = 0.5f
     ),
     RaceTemplate(
         "Эльф",
@@ -29,7 +29,7 @@ val RACE_TEMPLATES = listOf(
             LivingPreference.Biome(Biomes.MIXED_FOREST, 0.5f),
             LivingPreference.Biome(Biomes.DESERT, -0.5f)
         ),
-        lifespan = 500, fertilityModifier = 0.7f
+        lifespan = 500, fertilityModifier = 0.7f, magicUsers = 1f
     ),
     RaceTemplate(
         "Гном",
@@ -37,7 +37,7 @@ val RACE_TEMPLATES = listOf(
             LivingPreference.Elevation(800..9000, 0.6f),
             LivingPreference.Elevation(0..200, -0.3f)
         ),
-        lifespan = 250, fertilityModifier = 0.85f
+        lifespan = 250, fertilityModifier = 0.85f, magicUsers = 0.35f
     )
 )
 
@@ -52,7 +52,8 @@ fun createRaces(random: Random, nameBases: List<NameBase>): List<Race> =
             livingPreferences = template.livingPreferences.map { shifted(it, random) }.toSet(),
             lifespan = jittered(template.lifespan.toFloat(), random).toInt(),
             fertilityModifier = jittered(template.fertilityModifier, random),
-            description = template.description
+            description = template.description,
+            magicUsers = template.magicUsers
         )
     }
 

@@ -7,17 +7,17 @@ enum class ReligionForm(val expansionModificator: Float) {
     HERESY(0.75f)
 }
 
-enum class ReligionType { //упрощение для "разновидности" религий: Тип не влияет на расширение
-    MONOTHEISM,
-    POLYTHEISM,
-    ANIMISM,
-    DUALISM,
-    PANTHEISM,
-    SHAMANISM,
-    ANCESTOR_WORSHIP,
-    TOTEMISM,
-    ATHEISM,
-    SPIRITUALISM
+enum class ReligionType(val magicAffinity: Float) { //упрощение для "разновидности" религий: Тип не влияет на расширение
+    MONOTHEISM(0.9f),
+    POLYTHEISM(0.8f),
+    ANIMISM(0.6f),
+    DUALISM(0.4f),
+    PANTHEISM(0.9f),
+    SHAMANISM(0.5f),
+    ANCESTOR_WORSHIP(0.3f),
+    TOTEMISM(0.3f),
+    ATHEISM(0.1f),
+    SPIRITUALISM(0.7f)
 }
 
 class Religion(

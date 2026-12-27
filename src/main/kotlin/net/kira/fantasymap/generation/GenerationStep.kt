@@ -13,6 +13,7 @@ import net.kira.fantasymap.generation.hydrology.createLakes
 import net.kira.fantasymap.generation.hydrology.createRivers
 import net.kira.fantasymap.generation.hydrology.cutRivers
 import net.kira.fantasymap.generation.resources.assignResources
+import net.kira.fantasymap.generation.society.assignMagicEra
 import net.kira.fantasymap.generation.society.assignRacePotential
 import net.kira.fantasymap.generation.society.createCultures
 import net.kira.fantasymap.generation.society.createRaces
@@ -58,13 +59,13 @@ enum class GenerationStep(val id: Int, val run: (GenerationContext) -> Unit) {
         c.culturePotential = expandCultures(c.grid, c.cultures, cores.cultures, c.params.riverThreshold) //Mix here
         c.religionPotential = expandReligions(c.grid, c.religions, cores.religions, c.params.riverThreshold)
     }),
+    TECH_ERA(18, {c -> assignTechEra(c)}),
+    MAGIC_ERA(19, {c -> assignMagicEra(c) }),
     POPULATION(12, {c -> assignPopulation(c) }),
     RESOURCES(17, { c ->
         c.grid.resources = DEFAULT_RESOURCES
         assignResources(c.grid, c.grid.resources, c.params.seed, c.params.riverThreshold)
-    }),
-    TECH_ERA(18, {}),
-    MAGIC_ERA(19, {});
+    });
 
 
     companion object {

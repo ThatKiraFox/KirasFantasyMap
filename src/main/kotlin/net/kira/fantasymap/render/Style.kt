@@ -1,6 +1,7 @@
 package net.kira.fantasymap.render
 
 import androidx.compose.ui.graphics.Color
+import net.kira.fantasymap.model.MagicEra
 import net.kira.fantasymap.model.TechEra
 
 val WATER_COLORS = listOf<Color>(Color(0xFF64A0C2), Color(0xFF0B5EAC))
@@ -62,12 +63,23 @@ val noSealColor = Color(0xFF9B2D2D)
 val goldColor = Color(0xFFC9A24A)
 
 fun TechEra.eraColor(): Color = when(this) {
-    TechEra.STONE_AGE  -> Color(0x6B5B4B)
-    TechEra.BRONZE_AGE -> Color(0x9C6B3F)
-    TechEra.IRON_AGE   -> Color(0x7A8A99)
-    TechEra.MEDIEVAL   -> Color(0x5E7A4E)
-    TechEra.INDUSTRIAL -> Color(0x8A5A3C)
-    TechEra.ELECTRIC   -> Color(0xC9A227)
-    TechEra.MODERN     -> Color(0x3F7FA6)
-    TechEra.CYBER      -> Color(0xB03A8C)
+    TechEra.STONE_AGE  -> Color(0xFF6B5B4B)
+    TechEra.BRONZE_AGE -> Color(0xFF9C6B3F)
+    TechEra.IRON_AGE   -> Color(0xFF7A8A99)
+    TechEra.MEDIEVAL   -> Color(0xFF5E7A4E)
+    TechEra.INDUSTRIAL -> Color(0xFF8A5A3C)
+    TechEra.ELECTRIC   -> Color(0xFFC9A227)
+    TechEra.MODERN     -> Color(0xFF3F7FA6)
+    TechEra.CYBER      -> Color(0xFFB03A8C)
+}
+
+fun MagicEra.eraColor(): Color = when(this) {
+    MagicEra.NONE -> Color.Black
+    MagicEra.WILD -> Color(0xFF132A0E)
+    MagicEra.UNCONTROLLABLE -> Color(0xFFbe7c1b)
+    MagicEra.RESTRICTED -> Color(0xaFF0363c)
+    MagicEra.ELEMENTAL -> Color(0xFF7e47e2)
+    MagicEra.INSTITUTIONAL -> Color(0xFF506acf)
+    MagicEra.ARCANE_PEAK -> Color(0xFF529e9b)
+    MagicEra.GOD_MAGES -> Color(0xFFc8a649)
 }

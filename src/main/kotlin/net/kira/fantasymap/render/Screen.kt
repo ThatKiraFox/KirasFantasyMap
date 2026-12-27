@@ -188,7 +188,7 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
                         }
                         DropdownMenu(expandedTech, onDismissRequest = { expandedTech = false }) {
                             for (era in TechEra.entries) {
-                                DropdownMenuItem(onClick = {maxTechEra = era}) {
+                                DropdownMenuItem(onClick = {maxTechEra = era; expandedTech = false}) {
                                     Text(era.toString())
                                 }
                             }
@@ -202,7 +202,7 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
                         }
                         DropdownMenu(expandedMagic, onDismissRequest = { expandedMagic = false }) {
                             for (era in MagicEra.entries) {
-                                DropdownMenuItem(onClick = {maxMagicEra = era}) {
+                                DropdownMenuItem(onClick = {maxMagicEra = era; expandedMagic = false}) {
                                     Text(era.toString())
                                 }
                             }
