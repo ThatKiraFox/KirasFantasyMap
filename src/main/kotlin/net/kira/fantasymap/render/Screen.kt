@@ -211,7 +211,7 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    PanelText("Модификатор эры: ")
+                    PanelText("Модификатор эры: ${(eraMod * 100).roundToInt()}%")
                     ParchmentSlider(
                         value = eraMod,
                         onValueChange = { eraMod = it},
