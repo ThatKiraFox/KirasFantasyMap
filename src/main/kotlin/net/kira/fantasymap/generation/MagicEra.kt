@@ -76,5 +76,5 @@ private fun cellScore(cell: Cell, religionScores: Map<Int, Float>, c: Generation
     }
     val religionPart = if (religionTotal > 0f) religionSum / religionTotal else 0f
     val racePart = if (raceTotal > 0f) raceSum / raceTotal else 0f
-    return religionPart + W_RACE * racePart
+    return (religionPart + W_RACE * racePart) * c.params.eraMod
 }

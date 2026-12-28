@@ -51,6 +51,7 @@ fun GenerationParams.writeTo(p: Properties) {
     p["merkatorProjection"] = mercatorProjection.toString()
     p["maxTechEra"] = maxTechEra.toString()
     p["maxMagicEra"] = maxMagicEra.toString()
+    p["eraMod"] = eraMod.toString()
 }
 
 fun AppSettings.writeTo(p: Properties) {
@@ -88,7 +89,8 @@ fun readGenerationParams(p: Properties, seed: Long, default: GenerationParams): 
         planet = b("planet", default.planet),
         mercatorProjection = b("merkatorProjection", default.mercatorProjection),
         maxTechEra = TechEra.entries.firstOrNull { it.name == p.getProperty("maxTechEra")} ?: default.maxTechEra,
-        maxMagicEra = MagicEra.entries.firstOrNull { it.name == p.getProperty("maxMagicEra")} ?: default.maxMagicEra
+        maxMagicEra = MagicEra.entries.firstOrNull { it.name == p.getProperty("maxMagicEra")} ?: default.maxMagicEra,
+        eraMod = f("eraMod", default.eraMod),
     )
 }
 

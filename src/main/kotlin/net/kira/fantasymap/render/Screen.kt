@@ -94,6 +94,7 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
     var planet by remember { mutableStateOf(current.planet) }
     var maxTechEra by remember { mutableStateOf(current.maxTechEra) }
     var maxMagicEra by remember { mutableStateOf(current.maxMagicEra) }
+    var eraMod by remember { mutableStateOf(current.eraMod) }
 
     val params = run {
         val w = width.toFloatOrNull()
@@ -117,13 +118,14 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
         val pla = planet
         val te = maxTechEra
         val me = maxMagicEra
+        val em = eraMod
         if (w != null && h != null && m != null && lf != null && lt != null && s != null &&
             w > 0 && h > 0 && m > 0 && lf >= -90 && lt <= 90 && lf < lt && et != null && nt != null && st != null &&
             lr != null && hum != null && rt !=null)
             GenerationParams(w, h, cellCount, s, m, fraction,
                 lf, lt, et, nt, st, lr, hum,
                 lakeMinMoisture, rt, bf, hp, mp, ci, cd,
-                rp, pla, te, me)
+                rp, pla, te, me, em)
         else null
     }
 
@@ -209,6 +211,13 @@ fun SettingsScreen(current: GenerationParams, appSettings: AppSettings,
                         }
                     }
                     Spacer(Modifier.height(8.dp))
+                    PanelText("Модификатор эры: ")
+                    ParchmentSlider(
+                        value = eraMod,
+                        onValueChange = { eraMod = it},
+                        valueRange = 0.1f..10f,
+                        modifier = Modifier.width(260.dp)
+                    )
                     PanelText("Число клеток: ${cellCount / 1000}k")
                     ParchmentSlider(
                         value = cellCount / 1000f,

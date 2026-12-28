@@ -55,6 +55,7 @@ class SaveFile(val params: GenerationParams, val steps: List<GenerationStep>, va
                 out.writeBoolean(params.planet)
                 out.writeUTF(params.maxTechEra.name)
                 out.writeUTF(params.maxMagicEra.name)
+                out.writeFloat(params.eraMod)
                 out.writeInt(steps.size)
                 for (step in steps) out.writeInt(step.id)
 
@@ -84,7 +85,7 @@ class SaveFile(val params: GenerationParams, val steps: List<GenerationStep>, va
                         input.readFloat(), input.readFloat(), input.readFloat(), input.readFloat(),
                         input.readFloat(), input.readFloat(), input.readBoolean(),
                         input.readInt(), input.readFloat(), ReliefPreset.valueOf(input.readUTF()), input.readBoolean(),
-                        TechEra.valueOf(input.readUTF()), MagicEra.valueOf(input.readUTF())
+                        TechEra.valueOf(input.readUTF()), MagicEra.valueOf(input.readUTF()), input.readFloat()
                     )
                     val steps = List(input.readInt()) { GenerationStep.byId(input.readInt()) }
                     val edits = List(input.readInt()) { Edit.read(input) }

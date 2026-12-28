@@ -113,5 +113,5 @@ private fun cellScore(cell: Cell, scores: Map<Int, Float>, c: GenerationContext)
         weighted += p * scores.getValue(culture.id)
         total += p
     }
-    return if (total > 0f) weighted / total else 0f
+    return if (total > 0f) (weighted / total) * c.params.eraMod else 0f
 }

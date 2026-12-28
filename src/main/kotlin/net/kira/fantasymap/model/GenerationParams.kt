@@ -23,5 +23,6 @@ class GenerationParams(
     val reliefPreset: ReliefPreset = ReliefPreset.CONTINENT,
     val planet: Boolean = true,
     val maxTechEra: TechEra = TechEra.MEDIEVAL,
-    val maxMagicEra: MagicEra = MagicEra.NONE
+    val maxMagicEra: MagicEra = MagicEra.NONE,
+    val eraMod: Float = 1f
 )
