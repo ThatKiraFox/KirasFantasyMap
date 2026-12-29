@@ -36,7 +36,9 @@ class Cell(val id: Int) {
     var isLake: Boolean = false
     var biome: Biomes? = null
     var depth: Int = 0
+
     var population: Int = 0
+    var ruralPopulation: Int = 0
     val groups = ArrayList<Group>()
     val resource = ArrayList<ResourceGroup>()
     var techEra: TechEra? = null
